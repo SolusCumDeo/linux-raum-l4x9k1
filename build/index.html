@@ -17,7 +17,6 @@
       --muted: #7f8d9b;
       --prompt: #56d364;
       --path: #79c0ff;
-      --warn: #f28585;
       --accent-soft: rgba(121, 192, 255, 0.12);
     }
 
@@ -172,11 +171,6 @@
       stroke: #56d364;
     }
 
-    .svg-link.err:hover rect {
-      fill: rgba(68, 34, 38, 0.96);
-      stroke: #f28585;
-    }
-
     .cards {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
@@ -201,19 +195,10 @@
       transform: translateY(-2px);
     }
 
-    .card-link.err-card:hover {
-      border-color: var(--warn);
-      background: rgba(242, 133, 133, 0.10);
-    }
-
     .card-title {
       margin: 0 0 0.3rem;
       font-size: 0.85rem;
       color: var(--path);
-    }
-
-    .card-link.err-card .card-title {
-      color: var(--warn);
     }
 
     .card-link p {
@@ -308,11 +293,11 @@
       </p>
 
       <p class="intro">
-        Ein gemeinsamer Kern, vier große Entwicklungslinien – und ein eigener Ausweichpfad für unfertige Räume. Klicke im Baum oder in den Karten direkt in den jeweiligen Raum.
+        Ein gemeinsamer Kern, vier große Entwicklungslinien. Klicke im Baum oder in den Verzeichnis-Karten auf einen Knoten, um den jeweiligen Raum zu öffnen – von unten nach oben (Low → High).
       </p>
 
       <div class="tree-box">
-        <svg viewBox="0 0 880 420" role="img" aria-label="Klickbares Baumschema der Distributionsfamilien und Sonderseiten">
+        <svg viewBox="0 0 880 410" role="img" aria-label="Klickbares Baumschema der Distributionsfamilien ausgehend vom Kernel">
           <g stroke="rgba(121, 192, 255, 0.45)" stroke-width="1.6" fill="none">
             <path d="M440,62 L440,94 L125,94 L125,130" />
             <path d="M440,94 L345,94 L345,130" />
@@ -330,13 +315,8 @@
           </g>
 
           <a class="svg-link root" href="/kernel/">
-            <rect x="255" y="18" width="220" height="44" rx="7" fill="rgba(24, 44, 36, 0.92)" stroke="rgba(86, 211, 100, 0.65)" stroke-width="1.5"/>
-            <text x="365" y="45" text-anchor="middle" fill="#d9e2ec" font-size="13" font-weight="600">/kernel (kernel.org)</text>
-          </a>
-
-          <a class="svg-link err" href="/404.html">
-            <rect x="515" y="18" width="145" height="44" rx="7" fill="rgba(48, 24, 28, 0.90)" stroke="rgba(242, 133, 133, 0.65)" stroke-width="1.5"/>
-            <text x="587" y="45" text-anchor="middle" fill="#f28585" font-size="12.5" font-weight="600">/404.html (Baustelle)</text>
+            <rect x="330" y="18" width="220" height="44" rx="7" fill="rgba(24, 44, 36, 0.92)" stroke="rgba(86, 211, 100, 0.65)" stroke-width="1.5"/>
+            <text x="440" y="45" text-anchor="middle" fill="#d9e2ec" font-size="13" font-weight="600">/kernel (kernel.org)</text>
           </a>
 
           <g font-size="12.5" font-weight="600" text-anchor="middle" fill="#d9e2ec">
@@ -362,27 +342,45 @@
           </g>
 
           <g font-size="11.5" text-anchor="middle" fill="#b7c4d1">
-            <rect x="60" y="220" width="130" height="44" rx="6" fill="rgba(15, 20, 26, 0.92)" stroke="rgba(139, 148, 158, 0.38)"/>
-            <text x="125" y="246">Ubuntu</text>
-            <rect x="16" y="320" width="108" height="42" rx="6" fill="rgba(15, 20, 26, 0.92)" stroke="rgba(139, 148, 158, 0.28)"/>
-            <text x="70" y="345">Linux Mint</text>
-            <rect x="136" y="320" width="98" height="42" rx="6" fill="rgba(15, 20, 26, 0.92)" stroke="rgba(139, 148, 158, 0.28)"/>
-            <text x="185" y="345">Pop!_OS</text>
+            <a class="svg-link" href="/debian/ubuntu/">
+              <rect x="60" y="220" width="130" height="44" rx="6" fill="rgba(15, 20, 26, 0.92)" stroke="rgba(139, 148, 158, 0.38)"/>
+              <text x="125" y="246">Ubuntu</text>
+            </a>
+            <a class="svg-link" href="/debian/mint/">
+              <rect x="16" y="320" width="108" height="42" rx="6" fill="rgba(15, 20, 26, 0.92)" stroke="rgba(139, 148, 158, 0.28)"/>
+              <text x="70" y="345">Linux Mint</text>
+            </a>
+            <a class="svg-link" href="/debian/popos/">
+              <rect x="136" y="320" width="98" height="42" rx="6" fill="rgba(15, 20, 26, 0.92)" stroke="rgba(139, 148, 158, 0.28)"/>
+              <text x="185" y="345">Pop!_OS</text>
+            </a>
 
-            <rect x="265" y="220" width="160" height="44" rx="6" fill="rgba(15, 20, 26, 0.92)" stroke="rgba(139, 148, 158, 0.38)"/>
-            <text x="345" y="246">RHEL / CentOS Stream</text>
-            <rect x="265" y="320" width="160" height="42" rx="6" fill="rgba(15, 20, 26, 0.92)" stroke="rgba(139, 148, 158, 0.28)"/>
-            <text x="345" y="345">AlmaLinux / Rocky</text>
+            <a class="svg-link" href="/redhat/rhel-centos/">
+              <rect x="265" y="220" width="160" height="44" rx="6" fill="rgba(15, 20, 26, 0.92)" stroke="rgba(139, 148, 158, 0.38)"/>
+              <text x="345" y="246">RHEL / CentOS Stream</text>
+            </a>
+            <a class="svg-link" href="/redhat/alma-rocky/">
+              <rect x="265" y="320" width="160" height="42" rx="6" fill="rgba(15, 20, 26, 0.92)" stroke="rgba(139, 148, 158, 0.28)"/>
+              <text x="345" y="345">AlmaLinux / Rocky</text>
+            </a>
 
-            <rect x="485" y="220" width="140" height="44" rx="6" fill="rgba(15, 20, 26, 0.92)" stroke="rgba(139, 148, 158, 0.38)"/>
-            <text x="555" y="246">EndeavourOS</text>
-            <rect x="485" y="320" width="140" height="42" rx="6" fill="rgba(15, 20, 26, 0.92)" stroke="rgba(139, 148, 158, 0.28)"/>
-            <text x="555" y="345">Manjaro</text>
+            <a class="svg-link" href="/arch/endeavouros/">
+              <rect x="485" y="220" width="140" height="44" rx="6" fill="rgba(15, 20, 26, 0.92)" stroke="rgba(139, 148, 158, 0.38)"/>
+              <text x="555" y="246">EndeavourOS</text>
+            </a>
+            <a class="svg-link" href="/arch/manjaro/">
+              <rect x="485" y="320" width="140" height="42" rx="6" fill="rgba(15, 20, 26, 0.92)" stroke="rgba(139, 148, 158, 0.28)"/>
+              <text x="555" y="345">Manjaro</text>
+            </a>
 
-            <rect x="675" y="220" width="160" height="44" rx="6" fill="rgba(15, 20, 26, 0.92)" stroke="rgba(139, 148, 158, 0.38)"/>
-            <text x="755" y="246">openSUSE / Slackware</text>
-            <rect x="675" y="320" width="160" height="42" rx="6" fill="rgba(15, 20, 26, 0.92)" stroke="rgba(139, 148, 158, 0.28)"/>
-            <text x="755" y="345">Gentoo / Alpine</text>
+            <a class="svg-link" href="/andere/opensuse-slackware/">
+              <rect x="675" y="220" width="160" height="44" rx="6" fill="rgba(15, 20, 26, 0.92)" stroke="rgba(139, 148, 158, 0.38)"/>
+              <text x="755" y="246">openSUSE / Slackware</text>
+            </a>
+            <a class="svg-link" href="/andere/gentoo-alpine/">
+              <rect x="675" y="320" width="160" height="42" rx="6" fill="rgba(15, 20, 26, 0.92)" stroke="rgba(139, 148, 158, 0.28)"/>
+              <text x="755" y="345">Gentoo / Alpine</text>
+            </a>
           </g>
         </svg>
       </div>
@@ -411,10 +409,6 @@
         <a class="card-link" href="/andere/">
           <h2 class="card-title">/andere/</h2>
           <p>Eigenständige Wege mit openSUSE, Slackware, Gentoo und Alpine.</p>
-        </a>
-        <a class="card-link err-card" href="/404.html">
-          <h2 class="card-title">/404.html</h2>
-          <p>Baustellen- und Fehlerraum mit der Patrick-Tux-Szene und direktem Rückweg.</p>
         </a>
       </section>
 
@@ -445,7 +439,7 @@
 
     <footer>
       <span>status: ok · js: off · cookies: none</span>
-      <span><a href="/404.html">404-ansicht</a> · <a href="/impressum">impressum</a></span>
+      <span><a href="/impressum">impressum</a></span>
     </footer>
   </article>
 </body>
