@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>~/l4x9k1/fs — User-Mod (Die Zimmer unter /)</title>
+  <style>
+    :root {
+      --bg-outer: #090c10;
+      --glow-a: rgba(86, 211, 100, 0.12);
+      --glow-b: rgba(121, 192, 255, 0.10);
+      --win-bg: rgba(16, 21, 27, 0.86);
+      --win-header: rgba(24, 31, 39, 0.92);
+      --win-border: rgba(139, 148, 158, 0.25);
+      --fg: #e6edf3;
+      --muted: #9aa5b1;
+      --green: #56d364;
+      --blue: #79c0ff;
+      --amber: #f2cc60;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 2rem 1.25rem;
+      background-color: var(--bg-outer);
+      background-image:
+        radial-gradient(circle at 18% 12%, var(--glow-a), transparent 40%),
+        radial-gradient(circle at 82% 88%, var(--glow-b), transparent 42%);
+      color: var(--fg);
+      font-family: ui-monospace, "Cascadia Code", "JetBrains Mono", "Liberation Mono", Menlo, Monaco, Consolas, monospace;
+      font-size: 0.94rem;
+      line-height: 1.65;
+    }
+
+    .terminal-window {
+      max-width: 940px;
+      margin: 0 auto;
+      background: var(--win-bg);
+      border: 1px solid var(--win-border);
+      border-radius: 12px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.58);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      overflow: hidden;
+    }
+
+    .titlebar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      padding: 0.7rem 1.1rem;
+      background: var(--win-header);
+      border-bottom: 1px solid var(--win-border);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .title-left {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .top-home {
+      color: var(--blue);
+      text-decoration: none;
+    }
+    .top-home:hover { text-decoration: underline; }
+
+    .mode-switch {
+      display: inline-flex;
+      border: 1px solid var(--win-border);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .mode-switch a {
+      padding: 0.24rem 0.65rem;
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 0.74rem;
+    }
+
+    .mode-switch a.active {
+      background: rgba(86, 211, 100, 0.16);
+      color: var(--green);
+      font-weight: 600;
+    }
+
+    .mode-switch a:hover { color: var(--fg); }
+
+    .screen { padding: 1.8rem 1.7rem 1.5rem; }
+
+    .cmd { margin: 1.2rem 0 0.75rem; font-size: 0.9rem; }
+    .cmd:first-child { margin-top: 0; }
+    .cmd .user { color: var(--green); }
+    .cmd .sep { color: var(--muted); }
+    .cmd .dir { color: var(--blue); }
+
+    /* Theater-Moment: Patrick verwandelt sich in Tux */
+    .stage-box {
+      margin: 0 0 1.6rem;
+      padding: 1.15rem 1.2rem;
+      background: rgba(9, 12, 16, 0.68);
+      border: 1px solid rgba(242, 204, 96, 0.35);
+      border-radius: 10px;
+    }
+
+    details.morph summary {
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      color: var(--amber);
+      font-size: 0.9rem;
+    }
+
+    details.morph summary::-webkit-details-marker { display: none; }
+
+    .morph-badge {
+      font-size: 0.74rem;
+      padding: 0.15rem 0.55rem;
+      border-radius: 4px;
+      background: rgba(242, 204, 96, 0.14);
+      color: var(--amber);
+    }
+
+    details.morph[open] .morph-badge {
+      background: rgba(86, 211, 100, 0.16);
+      color: var(--green);
+    }
+
+    .morph-body {
+      margin-top: 0.85rem;
+      padding-top: 0.85rem;
+      border-top: 1px dashed rgba(139, 148, 158, 0.25);
+      color: var(--fg);
+      font-size: 0.86rem;
+    }
+
+    .tux-art {
+      margin: 0.6rem 0 0;
+      padding: 0.75rem 0.9rem;
+      background: rgba(22, 29, 37, 0.85);
+      border-left: 3px solid var(--green);
+      border-radius: 6px;
+      font-size: 0.78rem;
+      line-height: 1.4;
+      color: var(--green);
+      overflow-x: auto;
+    }
+
+    .rooms {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.8rem;
+      margin: 0.75rem 0 1.4rem;
+    }
+
+    .room {
+      padding: 0.9rem 1rem;
+      background: rgba(9, 12, 16, 0.58);
+      border: 1px solid var(--win-border);
+      border-radius: 8px;
+    }
+
+    .room.live { border-color: rgba(86, 211, 100, 0.42); }
+    .room.home { border-color: rgba(121, 192, 255, 0.42); }
+
+    .room-path {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--blue);
+      margin-bottom: 0.25rem;
+    }
+
+    .room.live .room-path { color: var(--green); }
+
+    .room p {
+      margin: 0;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      padding: 0.85rem 1.7rem;
+      border-top: 1px solid var(--win-border);
+      background: rgba(9, 12, 16, 0.42);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    footer a { color: var(--blue); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <article class="terminal-window">
+    <header class="titlebar">
+      <div class="title-left">
+        <span>l4x9k1 — / (fs)</span>
+        <a class="top-home" href="/">← start (/)</a>
+      </div>
+      <nav class="mode-switch" aria-label="Modus wählen">
+        <a class="active" href="/fs/">USER-MOD</a>
+        <a href="/fs/nerd.html">NERD-MOD</a>
+      </nav>
+    </header>
+
+    <main class="screen">
+      <p class="cmd">
+        <span class="user">spieler@l4x9k1</span><span class="sep">:</span><span class="dir">/</span><span class="sep">$</span> ./vorhang-auf
+      </p>
+
+      <section class="stage-box" aria-label="Verwandlung von Patrick zu Tux">
+        <details class="morph">
+          <summary>
+            <span>AKT I :: Patrick steht ratlos vor dem Schrägstrich / — Klick zum Verwandeln!</span>
+            <span class="morph-badge">Patrick → Tux</span>
+          </summary>
+          <div class="morph-body">
+            <p style="margin: 0 0 0.5rem;">
+              Patrick kratzt sich am Kopf: „Ist das hier ein Baum oder ein Haus?“<br>
+              <strong>*PLOPP · FUNKEN · TUX ERSCHEINT!*</strong><br>
+              Tux zwinkert: „Ganz einfach! Alles beginnt bei <code>/</code>. Unten schauen wir live in den Motor, daneben liegen Werkzeuge, Einstellungen und deine eigenen Sachen.“
+            </p>
+            <pre class="tux-art" aria-label="Tux der Pinguin als Hausmeister von /">
+    .--.
+   |o_o |   Tux zeigt den Weg durch /:
+   |:_/ |   Grün = live aus dem Kern
+  //   \ \  Blau = Zimmer im Alltag
+ (|     | )
+/'\_   _/`\
+\___)=(___/
+            </pre>
+          </div>
+        </details>
+      </section>
+
+      <p class="cmd">
+        <span class="user">spieler@l4x9k1</span><span class="sep">:</span><span class="dir">/</span><span class="sep">$</span> ls -d /dev /sys /proc
+      </p>
+
+      <section class="rooms" aria-label="Lebende Fenster aus dem Kern">
+        <div class="room live">
+          <span class="room-path">/dev</span>
+          <p>Hier sprechen Geräte wie Maus, Tastatur oder Festplatte mit dir.</p>
+        </div>
+        <div class="room live">
+          <span class="room-path">/sys</span>
+          <p>Hier zeigt der Kern, wie Bauteile und Treiber verbunden sind.</p>
+        </div>
+        <div class="room live">
+          <span class="room-path">/proc</span>
+          <p>Hier siehst du, welche Programme gerade laufen und arbeiten.</p>
+        </div>
+      </section>
+
+      <p class="cmd">
+        <span class="user">spieler@l4x9k1</span><span class="sep">:</span><span class="dir">/</span><span class="sep">$</span> ls -d /etc /usr /var /home
+      </p>
+
+      <section class="rooms" aria-label="Alltagszimmer im System">
+        <div class="room home">
+          <span class="room-path">/etc</span>
+          <p>Hier liegen die Regeln und Einstellungen des Computers.</p>
+        </div>
+        <div class="room home">
+          <span class="room-path">/usr</span>
+          <p>Hier wohnen fertige Programme und Hilfs-Werkzeuge.</p>
+        </div>
+        <div class="room home">
+          <span class="room-path">/var</span>
+          <p>Hier sammeln sich Dinge, die sich ständig ändern – wie Protokolle.</p>
+        </div>
+        <div class="room home">
+          <span class="room-path">/home</span>
+          <p>Hier ist dein eigenes Zimmer mit deinen Bildern und Dateien.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span>modus: leicht · js: aus · cookies: keine</span>
+      <span><a href="/">startseite (/)</a> · <a href="/impressum">impressum</a></span>
+    </footer>
+  </article>
+</body>
+</html>
