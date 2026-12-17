@@ -16,7 +16,4 @@ Ein ruhiger, offen zugänglicher Einstiegsraum rund um den **Linux-Kernel** und 
 * `build/impressum.html` – Anbieterkennzeichnung gemäß § 5 DDG
 * `wrangler.jsonc` – Konfiguration für den automatischen Build und die Auslieferung über Cloudflare
 
-## Betrieb & Kontakt
 
-* **Projektkonto:** `nexus.genesis.it@gmail.com`
-* **Verantwortlich:** Steve Liebschwager, Neuer Weg 1, 38327 Semmenstedt
