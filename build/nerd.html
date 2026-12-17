@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <title>~/l4x9k1 — Nerd-Mod (Systemarchitektur &amp; Hardware)</title>
+  <title>~/l4x9k1 — Nerd-Mod (Distributionen &amp; System-Taxonomie)</title>
   <style>
     :root {
       --bg-outer: #07090d;
@@ -65,7 +65,6 @@
       display: flex;
       align-items: center;
       gap: 0.75rem;
-      flex-wrap: wrap;
     }
 
     .window-dots {
@@ -82,14 +81,6 @@
     }
 
     .dot.active { background: rgba(121, 192, 255, 0.65); }
-
-    .top-home {
-      color: var(--blue);
-      text-decoration: none;
-      font-size: 0.76rem;
-    }
-
-    .top-home:hover { text-decoration: underline; }
 
     .mode-switch {
       display: inline-flex;
@@ -122,7 +113,7 @@
     .cmd .dir { color: var(--blue); }
 
     .lead {
-      margin: 0 0 1.15rem;
+      margin: 0 0 1.2rem;
       padding-left: 0.95rem;
       border-left: 2px solid rgba(121, 192, 255, 0.45);
       color: var(--muted);
@@ -130,17 +121,31 @@
       max-width: 78ch;
     }
 
-    .schema-diagram {
-      margin: 0.65rem 0 1.35rem;
-      padding: 1rem 1.1rem;
-      background: rgba(9, 12, 16, 0.72);
-      border: 1px solid var(--win-border);
-      border-radius: 8px;
-      color: var(--fg);
-      font-size: 0.78rem;
-      line-height: 1.5;
-      overflow-x: auto;
+    .matrix {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.75rem 0 1.35rem;
+      font-size: 0.79rem;
     }
+
+    .matrix th,
+    .matrix td {
+      padding: 0.6rem 0.7rem;
+      border: 1px solid var(--win-border);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .matrix th {
+      background: rgba(24, 31, 39, 0.88);
+      color: var(--green);
+      font-weight: 600;
+    }
+
+    .matrix td { color: var(--muted); }
+    .matrix code { color: var(--fg); }
+    .matrix a { color: var(--blue); text-decoration: none; }
+    .matrix a:hover { text-decoration: underline; }
 
     .grid-2 {
       display: grid;
@@ -176,30 +181,6 @@
     }
 
     .panel code { color: var(--fg); }
-
-    .ref-table {
-      width: 100%;
-      border-collapse: collapse;
-      margin: 0.75rem 0 1.25rem;
-      font-size: 0.8rem;
-    }
-
-    .ref-table th,
-    .ref-table td {
-      padding: 0.62rem 0.75rem;
-      border: 1px solid var(--win-border);
-      text-align: left;
-      vertical-align: top;
-    }
-
-    .ref-table th {
-      background: rgba(24, 31, 39, 0.85);
-      color: var(--green);
-      font-weight: 600;
-    }
-
-    .ref-table td { color: var(--muted); }
-    .ref-table code { color: var(--fg); }
 
     .doors {
       display: flex;
@@ -254,8 +235,7 @@
           <span class="dot active"></span>
           <span class="dot"></span>
         </div>
-        <span>l4x9k1 — ~/nerd.html</span>
-        <a class="top-home" href="/">← start (/)</a>
+        <span>l4x9k1 — ~/distros.spec</span>
       </div>
       <nav class="mode-switch" aria-label="Modus wählen">
         <a href="/">USER-MOD</a>
@@ -265,107 +245,87 @@
 
     <main class="screen">
       <p class="cmd">
-        <span class="user">sys@l4x9k1</span><span class="sep">:</span><span class="dir">~/schema</span><span class="sep">$</span> cat ./rechner-topologie.txt
-      </p>
-
-      <pre class="schema-diagram" aria-label="Schematischer Aufbau des Rechners von Userspace bis Hardware">
-[USERSPACE / RING 3]   -- syscall / svc (ABI) -->   [KERNEL / RING 0]
-  (Shells · Tools · Apps)                           (Sched · MM · VFS · cgroups)
-         |                                                    |
-    (glibc / musl)                                    (IRQ · DMA · SoftIRQ)
-                                                              v
-                                         [CPU CORE · L1–L3 CACHE · MMU] &lt;---&gt; [DRAM / NUMA]
-                                                              \_______________ [PCIe · NVMe · NIC]
-      </pre>
-
-      <p class="cmd">
-        <span class="user">sys@l4x9k1</span><span class="sep">:</span><span class="dir">~/arch</span><span class="sep">$</span> cat ./system-architecture.spec
+        <span class="user">sys@l4x9k1</span><span class="sep">:</span><span class="dir">~/distros</span><span class="sep">$</span> cat ./taxonomy.matrix
       </p>
 
       <p class="lead">
-        Privilegientrennung, stabile Systemaufruf-Schnittstellen (Syscall-ABI) und klar abgegrenzte Subsysteme bestimmen das Zusammenspiel zwischen dem monolithischen Linux-Kernel und dem Userspace.
+        Eine Linux-Distribution ist die Integration aus Upstream-Kernel (<code>kernel.org</code>), C-Bibliothek (<code>glibc</code>/<code>musl</code>), Init-System, Paketmanager, Sicherheitsprofil (LSM) und Release-Policy. Der Kernel liefert den Mechanismus – die Distribution definiert Betrieb, Lebenszyklus und Userspace-Verträge.
       </p>
 
-      <section class="grid-2" aria-label="Systemarchitektur">
-        <div class="panel">
-          <span class="panel-tag">[RING 0 ↔ RING 3 · SYSCALL-ABI]</span>
-          <h2>01 / Privilegierung &amp; Systemaufrufe</h2>
-          <p>Trennung von Kernel- und Userspace (x86_64/ARM64 Privilege Levels). Kontrollierte Übergänge über <code>syscall</code>/<code>svc</code> und Register-Konventionen; <code>glibc</code> bzw. <code>musl</code> kapseln die Syscall-ABI gegenüber Anwendungen.</p>
-        </div>
-        <div class="panel">
-          <span class="panel-tag">[SCHEDULER · MMU · CGROUPS V2]</span>
-          <h2>02 / Scheduling, Speicher &amp; Isolation</h2>
-          <p>Präemptives Scheduling (EEVDF), virtueller Adressraum mit mehrstufigen Page Tables, TLB, Page Cache und Demand Paging. Prozess- und Ressourcen-Isolation über Namespaces, <code>cgroups v2</code>, Capabilities und LSMs.</p>
-        </div>
-      </section>
-
-      <p class="cmd">
-        <span class="user">sys@l4x9k1</span><span class="sep">:</span><span class="dir">~/signal</span><span class="sep">$</span> cat ./signal-and-dataflow.spec
-      </p>
-
-      <section class="grid-2" aria-label="Signal- und Datenverarbeitung">
-        <div class="panel">
-          <span class="panel-tag">[IRQ / MSI-X · DMA · ZERO-COPY]</span>
-          <h2>03 / Interrupts, DMA &amp; Pipelines</h2>
-          <p>Asynchrone Hardware-Interrupts (IRQ/MSI-X) trennen zeitkritische Top-Half-Handler von SoftIRQs und Workqueues. Nutzdaten fließen per Direct Memory Access (DMA) und Ringpuffern (u. a. Zero-Copy, <code>io_uring</code>).</p>
-        </div>
-        <div class="panel">
-          <span class="panel-tag">[VFS · BLOCK · NET (SK_BUFF)]</span>
-          <h2>04 / VFS, Block- &amp; Netzwerkpfade</h2>
-          <p>Das Virtual File System (VFS) abstrahiert Inodes, Dentries und Mount-Bäume über einheitliche Operationen. Block- und Netz-Stacks arbeiten mit Queues, Congestion Control, Socket-Buffern (<code>sk_buff</code>) und Pseudo-FS (<code>procfs</code>, <code>sysfs</code>).</p>
-        </div>
-      </section>
-
-      <p class="cmd">
-        <span class="user">sys@l4x9k1</span><span class="sep">:</span><span class="dir">~/hardware</span><span class="sep">$</span> cat ./hardware-concepts.spec
-      </p>
-
-      <section class="grid-2" aria-label="Technologische Konzepte hinter Rechner-Bestandteilen">
-        <div class="panel">
-          <span class="panel-tag">[CPU · CACHE-KOHÄRENZ · MMU]</span>
-          <h2>05 / Prozessor, Caches &amp; MMU</h2>
-          <p>Superskalare Pipelines, Out-of-Order-Execution, Branch Prediction sowie L1/L2/L3-Caches mit MESI/MOESI-Kohärenz. Die MMU übersetzt virtuelle in physische Adressen; NUMA-Knoten prägen Latenz und Speicherbandbreite.</p>
-        </div>
-        <div class="panel">
-          <span class="panel-tag">[PCIe · NVMe · DRAM]</span>
-          <h2>06 / Busse, NVM &amp; Arbeitsspeicher</h2>
-          <p>Serielle Punkt-zu-Punkt-Links (PCIe, Lanes, TLPs) verbinden Host-Controller, NVMe-Speicher (Queues, Flash Translation Layer, Wear Leveling) und NICs, während DRAM über Speicherkanäle und Refresh-Zyklen angebunden ist.</p>
-        </div>
-      </section>
-
-      <p class="cmd">
-        <span class="user">sys@l4x9k1</span><span class="sep">:</span><span class="dir">~/refs</span><span class="sep">$</span> cat ./references.map
-      </p>
-
-      <table class="ref-table" aria-label="Referenzen zu Standards, Literatur und Räumen">
+      <table class="matrix" aria-label="Technische Vergleichsmatrix der Distributionsfamilien">
         <thead>
           <tr>
-            <th>Bereich</th>
-            <th>Referenz / Standard</th>
-            <th>Zuordnung im Raum</th>
+            <th>Linie / Raum</th>
+            <th>Paketformat &amp; Manager</th>
+            <th>Init / Libc (typisch)</th>
+            <th>Release- &amp; Kernel-Modell</th>
+            <th>Kern-Vertreter</th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <td>Kernel &amp; ABI</td>
-            <td>Linux Kernel Documentation (<code>kernel.org</code>), POSIX / System V ABI, Love / Tanenbaum</td>
-            <td><code>/kernel/</code></td>
+            <td><a href="/debian/">/debian/</a></td>
+            <td><code>.deb</code> / <code>dpkg</code>, <code>apt</code></td>
+            <td><code>systemd</code> / <code>glibc</code></td>
+            <td>Stabilitäts-Branches (stable/testing/unstable), LTS-Zyklen, konservatives Backporting</td>
+            <td>Debian, Ubuntu, Linux Mint, Pop!_OS</td>
           </tr>
           <tr>
-            <td>Netz &amp; Protokolle</td>
-            <td>IETF RFCs (u. a. <code>RFC 1122</code> Host Requirements / Schichten, <code>RFC 3439</code> Architekturprinzipien)</td>
-            <td>Netzwerk- &amp; Socket-Pfad</td>
+            <td><a href="/redhat/">/redhat/</a></td>
+            <td><code>.rpm</code> / <code>dnf</code> (libsolv)</td>
+            <td><code>systemd</code> / <code>glibc</code></td>
+            <td>Fedora (kurzer Zyklus, nahe Upstream) → CentOS Stream / RHEL (Enterprise-ABI, SELinux)</td>
+            <td>Fedora, RHEL, AlmaLinux, Rocky</td>
           </tr>
           <tr>
-            <td>Rechnerarchitektur</td>
-            <td>Hennessy &amp; Patterson (Computer Architecture), PCIe / NVMe / IEEE 754 / FHS</td>
-            <td>Hardware- &amp; Distro-Räume</td>
+            <td><a href="/arch/">/arch/</a></td>
+            <td><code>.pkg.tar.zst</code> / <code>pacman</code></td>
+            <td><code>systemd</code> / <code>glibc</code></td>
+            <td>Rolling Release, minimale Basis, direkte Nähe zu Upstream-Versionen + AUR</td>
+            <td>Arch, EndeavourOS, Manjaro</td>
+          </tr>
+          <tr>
+            <td><a href="/andere/">/andere/</a></td>
+            <td><code>zypper</code>, <code>pkgtools</code>, <code>portage</code>, <code>apk</code></td>
+            <td><code>systemd</code>, <code>OpenRC</code>, <code>SysV</code> / <code>glibc</code> od. <code>musl</code></td>
+            <td>Eigenständige Konzepte: Quellcode-Builds (Gentoo), Minimal-Container (Alpine), Snapper/Btrfs (openSUSE)</td>
+            <td>openSUSE, Slackware, Gentoo, Alpine</td>
           </tr>
         </tbody>
       </table>
 
+      <p class="cmd">
+        <span class="user">sys@l4x9k1</span><span class="sep">:</span><span class="dir">~/distros</span><span class="sep">$</span> cat ./divergence-points.spec
+      </p>
+
+      <section class="grid-2" aria-label="Technische Unterscheidungsmerkmale zwischen Distributionen">
+        <div class="panel">
+          <span class="panel-tag">[INIT · C-LIB · BUSYBOX]</span>
+          <h2>01 / Userspace-Unterbau</h2>
+          <p><code>glibc</code> maximiert Kompatibilität zu Desktop-/Enterprise-Binaries; <code>musl</code> (z. B. Alpine) reduziert Footprint und statische Link-Größe. Als PID 1 dominieren <code>systemd</code>, daneben <code>OpenRC</code>, <code>runit</code> oder BSD-artige Init-Skripte.</p>
+        </div>
+        <div class="panel">
+          <span class="panel-tag">[FHS · /USR-MERGE · /ETC]</span>
+          <h2>02 / Verzeichnis- &amp; Konfigurationspolitik</h2>
+          <p>Während <code>/proc</code>, <code>/sys</code> und <code>/dev</code> kernelgebunden sind, variieren <code>/etc</code>-Strukturen (z. B. <code>netplan</code> vs. <code>NetworkManager</code> vs. <code>ifupdown</code>), <code>/usr</code>-Merge-Umsetzung und Paket-Hooks erheblich zwischen den Linien.</p>
+        </div>
+        <div class="panel">
+          <span class="panel-tag">[SELINUX · APPARMOR · CAPABILITIES]</span>
+          <h2>03 / Sicherheitsmodelle (LSM)</h2>
+          <p>Red-Hat-Derivate setzen typischerweise auf labelbasiertes <code>SELinux</code>; Debian/Ubuntu und openSUSE nutzen meist pfadbasiertes <code>AppArmor</code>. Beide greifen auf dieselben Kernel-LSM-Hooks zurück.</p>
+        </div>
+        <div class="panel">
+          <span class="panel-tag">[KERNEL-CONFIG · PATCHSET]</span>
+          <h2>04 / Abweichungen vom Vanilla-Kernel</h2>
+          <p>Distributionen kompilieren <code>kernel.org</code> mit eigenen <code>.config</code>-Profilen, Out-of-Tree-Treibern, Sicherheits-Backports und teils eigenen Patchsets (z. B. Liquorix, Zen, LTS-Rebuilds oder Enterprise-ABI-Freeze).</p>
+        </div>
+      </section>
+
+      <p class="cmd">
+        <span class="user">sys@l4x9k1</span><span class="sep">:</span><span class="dir">~/distros</span><span class="sep">$</span> ls -d /kernel /debian /redhat /arch /andere
+      </p>
+
       <nav class="doors" aria-label="Räume im Projekt">
-        <a href="/">/ (Start)</a>
         <a href="/kernel/">/kernel/</a>
         <a href="/debian/">/debian/</a>
         <a href="/redhat/">/redhat/</a>
@@ -376,7 +336,7 @@
 
     <footer>
       <span>modus: akademisch-technisch · js: off · cookies: none</span>
-      <span><a href="/">startseite (/)</a> · <a href="/impressum">impressum</a></span>
+      <span><a href="/">← user-mod (/)</a> · <a href="/impressum">impressum</a></span>
     </footer>
   </article>
 </body>
