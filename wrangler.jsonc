@@ -1,0 +1,11 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "linux-raum-l4x9k1",
+  "compatibility_date": "2026-12-17",
+  "main": "src/worker.js",
+  "assets": {
+    "directory": "./build",
+    "binding": "ASSETS",
+    "run_worker_first": ["/impressum", "/impressum/", "/impressum.html"]
+  }
+}
