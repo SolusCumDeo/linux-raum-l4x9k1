@@ -17,6 +17,7 @@
       --muted: #7f8d9b;
       --prompt: #56d364;
       --path: #79c0ff;
+      --amber: #e3b341;
       --accent-soft: rgba(121, 192, 255, 0.12);
     }
 
@@ -148,7 +149,7 @@
     }
 
     .tree-box {
-      margin: 1.1rem 0 1.85rem;
+      margin: 1.1rem 0 1.6rem;
       padding: 1.25rem 1rem;
       background: rgba(9, 12, 16, 0.65);
       border: 1px solid var(--win-border);
@@ -177,40 +178,38 @@
       stroke: #56d364;
     }
 
-    .cards {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 0.95rem;
-      margin: 1.25rem 0 1.6rem;
-    }
-
-    .card-link {
-      display: block;
-      padding: 0.95rem 1.05rem;
-      background: rgba(9, 12, 16, 0.45);
-      border: 1px solid var(--win-border);
+    /* Lebendiger FS-Befehl statt statischer Kartenwand */
+    .fs-console {
+      margin: 0.9rem 0 1.5rem;
+      padding: 1rem 1.15rem;
+      background: rgba(9, 12, 16, 0.55);
+      border: 1px solid rgba(121, 192, 255, 0.28);
       border-radius: 8px;
-      color: inherit;
+    }
+
+    .fs-prompt-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .fs-go {
+      display: inline-block;
+      padding: 0.35rem 0.75rem;
+      border: 1px solid rgba(86, 211, 100, 0.55);
+      border-radius: 6px;
+      background: rgba(86, 211, 100, 0.10);
+      color: var(--prompt);
       text-decoration: none;
-      transition: border-color 0.18s ease, background 0.18s ease, transform 0.18s ease;
+      font-size: 0.82rem;
+      transition: background 0.16s ease, transform 0.16s ease;
     }
 
-    .card-link:hover {
-      border-color: var(--path);
-      background: var(--accent-soft);
-      transform: translateY(-2px);
-    }
-
-    .card-title {
-      margin: 0 0 0.3rem;
-      font-size: 0.85rem;
-      color: var(--path);
-    }
-
-    .card-link p {
-      margin: 0;
-      font-size: 0.81rem;
-      color: var(--muted);
+    .fs-go:hover {
+      background: rgba(86, 211, 100, 0.20);
+      transform: translateY(-1px);
     }
 
     details {
@@ -254,6 +253,12 @@
 
     .details-body a:hover {
       text-decoration: underline;
+    }
+
+    .pulse-line {
+      color: var(--amber);
+      font-size: 0.8rem;
+      margin-bottom: 0.35rem;
     }
 
     footer {
@@ -308,7 +313,7 @@
       </p>
 
       <p class="intro">
-        Ein gemeinsamer Kern, vier große Entwicklungslinien. Klicke im Baum oder in den Verzeichnis-Karten auf einen Knoten, um den jeweiligen Raum zu öffnen – von unten nach oben (Low → High).
+        Ein gemeinsamer Kern, vier große Entwicklungslinien. Klicke im Baum direkt auf einen Knoten – von unten nach oben (Low → High).
       </p>
 
       <div class="tree-box">
@@ -400,48 +405,27 @@
         </svg>
       </div>
 
-      <p class="cmd">
-        <span class="user">raum@l4x9k1</span><span class="sep">:</span><span class="dir">~/kernel</span><span class="sep">$</span> ls -1 ./rooms/
-      </p>
-
-      <section class="cards" aria-label="Räume im Projekt">
-        <a class="card-link" href="/kernel/">
-          <h2 class="card-title">/kernel/</h2>
-          <p>Was in kernel.org steckt (Prozesse, Speicher, Treiber, VFS) und wo Distributionen ansetzen.</p>
-        </a>
-        <a class="card-link" href="/fs/">
-          <h2 class="card-title">/fs/</h2>
-          <p>Die Zimmer unter /: /dev, /sys, /proc sowie /etc, /usr, /var und /home.</p>
-        </a>
-        <a class="card-link" href="/debian/">
-          <h2 class="card-title">/debian/</h2>
-          <p>.deb / apt, stabile Basis und Ableger wie Ubuntu, Linux Mint und Pop!_OS.</p>
-        </a>
-        <a class="card-link" href="/redhat/">
-          <h2 class="card-title">/redhat/</h2>
-          <p>.rpm / dnf, Fedora als Upstream sowie RHEL, AlmaLinux und Rocky.</p>
-        </a>
-        <a class="card-link" href="/arch/">
-          <h2 class="card-title">/arch/</h2>
-          <p>Rolling Release, pacman und vorkonfigurierte Ableger wie EndeavourOS und Manjaro.</p>
-        </a>
-        <a class="card-link" href="/andere/">
-          <h2 class="card-title">/andere/</h2>
-          <p>Eigenständige Wege mit openSUSE, Slackware, Gentoo und Alpine.</p>
-        </a>
+      <section class="fs-console" aria-label="Direkter Zugang zum Dateisystem-Raum /fs/">
+        <div class="fs-prompt-row">
+          <p class="cmd" style="margin: 0;">
+            <span class="user">raum@l4x9k1</span><span class="sep">:</span><span class="dir">/</span><span class="sep">$</span> cd ./fs/
+          </p>
+          <a class="fs-go" href="/fs/">→ Raum /fs/ öffnen</a>
+        </div>
       </section>
+
+      <details>
+        <summary>./probe-fs.sh — Was wartet hinter /fs/?</summary>
+        <div class="details-body">
+          <div class="pulse-line">[PING /fs/] Verbindung zu den Zimmern unter / bereit …</div>
+          Dort begegnest du Patrick auf dem Weg zu Tux und schaust in die Zimmer unter <code>/</code>: <code>/dev</code>, <code>/sys</code>, <code>/proc</code> sowie <code>/etc</code>, <code>/usr</code>, <code>/var</code> und <code>/home</code>. → <a href="/fs/">Direkt zu /fs/</a>
+        </div>
+      </details>
 
       <details>
         <summary>cat ./kernel.org.short — Was steckt im Kern, was kommt von außen?</summary>
         <div class="details-body">
           Im Upstream-Kernel (kernel.org) liegen Prozess-Scheduling, Speicherverwaltung, Gerätetreiber, Netzwerk-Stack, VFS/Dateisysteme und Sicherheitsmechanismen (Namespaces, cgroups, LSM). Init-System (systemd/OpenRC), Paketmanager, Shell-Werkzeuge und das konkrete Verzeichnislayout (/) bringen erst die Distributionen mit.
-        </div>
-      </details>
-
-      <details>
-        <summary>cat ./next.step — Wie geht es nach dem Baum weiter?</summary>
-        <div class="details-body">
-          Sobald der Unterschied zwischen Kernel und Distribution klar ist, folgen die Dateisystem-Hierarchie (<a href="/fs/">/fs/</a>: /dev, /sys, /proc, /etc, /usr, /var, /home), Zugriffsrechte und der Alltag auf der Shell.
         </div>
       </details>
 
