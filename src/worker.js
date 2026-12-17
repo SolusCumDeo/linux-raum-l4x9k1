@@ -25,6 +25,10 @@ export default {
       });
     }
 
+    if (url.pathname === "/") {
+      return env.ASSETS.fetch(new Request(new URL("/index.html", url), request));
+    }
+
     if (url.pathname === "/impressum" || url.pathname === "/impressum/") {
       url.pathname = "/impressum.html";
     }
