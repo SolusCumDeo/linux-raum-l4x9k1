@@ -358,7 +358,7 @@
           <p>Eigenständige Wege mit openSUSE, Slackware, Gentoo und Alpine.</p>
         </a>
       </section>
-
+      
       <details>
         <summary>cat ./kernel.org.short — Was steckt im Kern, was kommt von außen?</summary>
         <div class="details-body">
@@ -370,6 +370,16 @@
         <summary>cat ./next.step — Wie geht es nach dem Baum weiter?</summary>
         <div class="details-body">
           Sobald der Unterschied zwischen Kernel und Distribution klar ist, folgen die Dateisystem-Hierarchie (/proc, /sys, /etc, /var, /home), Zugriffsrechte und der Alltag auf der Shell.
+        </div>
+      </details>
+
+      <details>
+        <summary>cat ./layers.short — Schichtenmodell (Anwendung → Treiber → Kernel)</summary>
+        <div class="details-body">
+          <strong>Layer 2 (Userspace):</strong> Shells, Dienste, Paketmanager &amp; Anwendungen (distro-abhängig).<br>
+          <strong>Layer 1 (Treiber &amp; Subsysteme):</strong> PCIe/USB/Net/DRM, Module (.ko), VFS &amp; Syscalls.<br>
+          <strong>Layer 0 (Kernel / kernel.org):</strong> Scheduling, Speicherverwaltung &amp; Isolation.<br>
+          → Zum Detail-Raum: <a href="/kernel/">/kernel/</a>
         </div>
       </details>
     </main>
