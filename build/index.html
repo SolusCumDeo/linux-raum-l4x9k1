@@ -156,15 +156,30 @@
     }
 
     .split-zone {
+      display: block;
       padding: 0.95rem 1.05rem;
       background: rgba(9, 12, 16, 0.56);
       border: 1px solid var(--win-border);
       border-radius: 8px;
+      color: inherit;
+      text-decoration: none;
     }
 
     .split-zone.hw { border-top: 2px solid var(--path); }
     .split-zone.fw { border-top: 2px solid var(--amber); }
     .split-zone.sw { border-top: 2px solid var(--prompt); }
+
+    a.split-zone {
+      transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+    }
+
+    a.split-zone:hover {
+      transform: translateY(-2px);
+      background: rgba(22, 29, 37, 0.72);
+    }
+
+    a.split-zone.hw:hover { border-color: var(--path); }
+    a.split-zone.sw:hover { border-color: var(--prompt); }
 
     .zone-tag {
       display: block;
@@ -343,7 +358,7 @@
         <span>l4x9k1 — ~/boot/kernel</span>
       </div>
       <nav class="mode-switch" aria-label="Modus wählen">
-        <a class="active" href="/">USER-MOD</a>
+        <a class="active" href="/" aria-current="page">USER-MOD</a>
         <a href="/nerd.html">NERD-MOD</a>
       </nav>
     </header>
@@ -358,19 +373,19 @@
       </p>
 
       <section class="boot-split" aria-label="Von der Hardware über Firmware zum Kernel">
-        <a class="split-zone hw split-zone-link" href="/hardware/">
+        <a class="split-zone hw" href="/hardware/">
           <span class="zone-tag">01 · HARDWARE (SOCKEL &amp; PLATINE)</span>
           <h2>Bauteile &amp; Strom</h2>
           <p>CPU zum Rechnen, RAM als Arbeitstisch, SSD als Regal und das Motherboard als Straßennetz dazwischen. Ohne Software schläft das alles.</p>
         </a>
-      
+
         <div class="split-zone fw">
           <span class="zone-tag">02 · MIDDLEWARE (BIOS / UEFI &amp; ROM)</span>
           <h2>Die Start-Brücke</h2>
           <p>Sitzt fest im Chip auf dem Board. Weckt beim Einschalten die Bauteile auf, prüft grob, was da ist, und übergibt den Staffelstab an das System.</p>
         </div>
-      
-        <a class="split-zone sw split-zone-link" href="/kernel/">
+
+        <a class="split-zone sw" href="/kernel/">
           <span class="zone-tag">03 · SOFTWARE (KERNEL &amp; RÄUME)</span>
           <h2>Der Motor übernimmt</h2>
           <p>Ab hier läuft der Linux-Kernel im Speicher, verteilt Rechenzeit und Speicher – und die Distributionen bauen darauf ihre eigene Oberfläche.</p>
