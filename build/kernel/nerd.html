@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>~/l4x9k1 — Nerd-Mod (Systemarchitektur)</title>
+  <style>
+    :root {
+      --bg-outer: #07090d;
+      --win-bg: rgba(13, 17, 23, 0.90);
+      --win-header: rgba(20, 26, 34, 0.95);
+      --win-border: rgba(139, 148, 158, 0.24);
+      --fg: #d9e2ec;
+      --muted: #7f8d9b;
+      --green: #56d364;
+      --blue: #79c0ff;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 2rem 1.25rem;
+      background-color: var(--bg-outer);
+      color: var(--fg);
+      font-family: ui-monospace, "Cascadia Code", "JetBrains Mono", "Liberation Mono", Menlo, Monaco, Consolas, monospace;
+      font-size: 0.9rem;
+      line-height: 1.62;
+    }
+
+    .terminal-window {
+      max-width: 940px;
+      margin: 0 auto;
+      background: var(--win-bg);
+      border: 1px solid var(--win-border);
+      border-radius: 12px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.62);
+      overflow: hidden;
+    }
+
+    .titlebar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      padding: 0.7rem 1.1rem;
+      background: var(--win-header);
+      border-bottom: 1px solid var(--win-border);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      border: 1px solid var(--win-border);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .mode-switch a {
+      padding: 0.25rem 0.6rem;
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 0.75rem;
+    }
+
+    .mode-switch a.active {
+      background: rgba(121, 192, 255, 0.16);
+      color: var(--blue);
+      font-weight: 600;
+    }
+
+    .mode-switch a:hover { color: var(--fg); }
+
+    .screen { padding: 1.8rem 1.7rem 1.5rem; }
+
+    .cmd { margin: 0 0 0.9rem; }
+    .cmd .user { color: var(--green); }
+    .cmd .sep { color: var(--muted); }
+    .cmd .dir { color: var(--blue); }
+
+    .spec-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 0.9rem;
+      margin: 1rem 0 1.6rem;
+    }
+
+    .spec-box {
+      padding: 0.95rem 1.05rem;
+      background: rgba(9, 12, 16, 0.58);
+      border: 1px solid var(--win-border);
+      border-radius: 8px;
+    }
+
+    .spec-box h2 {
+      margin: 0 0 0.4rem;
+      font-size: 0.84rem;
+      color: var(--blue);
+    }
+
+    .spec-box p {
+      margin: 0;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .doors {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      margin: 0.75rem 0 0.4rem;
+    }
+
+    .doors a {
+      padding: 0.55rem 0.8rem;
+      border: 1px solid var(--win-border);
+      border-radius: 6px;
+      text-decoration: none;
+      color: var(--blue);
+      font-size: 0.82rem;
+    }
+
+    .doors a:hover {
+      border-color: var(--blue);
+      background: rgba(121, 192, 255, 0.10);
+    }
+
+    footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      padding: 0.85rem 1.7rem;
+      border-top: 1px solid var(--win-border);
+      background: rgba(9, 12, 16, 0.42);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    footer a { color: var(--blue); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <article class="terminal-window">
+    <header class="titlebar">
+      <span>l4x9k1 — ~/nerd-spec</span>
+      <nav class="mode-switch" aria-label="Modus wählen">
+        <a href="/">USER-MOD</a>
+        <a class="active" href="/nerd.html">NERD-MOD</a>
+      </nav>
+    </header>
+
+    <main class="screen">
+      <p class="cmd">
+        <span class="user">sys@l4x9k1</span><span class="sep">:</span><span class="dir">~/kernel</span><span class="sep">$</span> cat ./arch-boundaries.spec
+      </p>
+
+      <section class="spec-grid" aria-label="Systemgrenzen von Kernel und Userspace">
+        <div class="spec-box">
+          <h2>01 / Syscall-ABI &amp; Ring-Übergang</h2>
+          <p>Übergang von Ring 3 (Userspace) nach Ring 0 (Kernel Space) über definierte Systemaufrufe; C-Bibliotheken (glibc, musl) kapseln die ABI.</p>
+        </div>
+        <div class="spec-box">
+          <h2>02 / Scheduling, MM &amp; IPC</h2>
+          <p>Task-Scheduling (EEVDF), virtueller Adressraum mit Page Tables, Page Cache, Swap, Signale, Pipes und Shared Memory im Kern.</p>
+        </div>
+        <div class="spec-box">
+          <h2>03 / VFS &amp; Pseudo-Dateisysteme</h2>
+          <p>Einheitliche VFS-Abstraktion über Block- und Netzwerk-Dateisysteme sowie Kernel-Schnittstellen via procfs, sysfs und devtmpfs.</p>
+        </div>
+        <div class="spec-box">
+          <h2>04 / Isolation &amp; Distro-Abweichung</h2>
+          <p>Namespaces, cgroups v2, Capabilities und LSMs (SELinux, AppArmor) im Kern; Init-Systeme, Paketformate und FHS-Konventionen variieren je Distribution.</p>
+        </div>
+      </section>
+
+      <p class="cmd">
+        <span class="user">sys@l4x9k1</span><span class="sep">:</span><span class="dir">~/kernel</span><span class="sep">$</span> ls -d /kernel /debian /redhat /arch /andere
+      </p>
+
+      <nav class="doors" aria-label="Direkte Raum-Pfade">
+        <a href="/kernel/">/kernel/</a>
+        <a href="/debian/">/debian/</a>
+        <a href="/redhat/">/redhat/</a>
+        <a href="/arch/">/arch/</a>
+        <a href="/andere/">/andere/</a>
+      </nav>
+    </main>
+
+    <footer>
+      <span>modus: akademisch-technisch · js: off · cookies: none</span>
+      <span><a href="/impressum">impressum</a></span>
+    </footer>
+  </article>
+</body>
+</html>
