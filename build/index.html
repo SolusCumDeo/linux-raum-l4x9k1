@@ -17,6 +17,7 @@
       --muted: #7f8d9b;
       --prompt: #56d364;
       --path: #79c0ff;
+      --warn: #f28585;
       --accent-soft: rgba(121, 192, 255, 0.12);
     }
 
@@ -52,11 +53,19 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.6rem;
       padding: 0.72rem 1.1rem;
       background: var(--win-header);
       border-bottom: 1px solid var(--win-border);
       font-size: 0.78rem;
       color: var(--muted);
+    }
+
+    .title-left {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
     }
 
     .window-dots {
@@ -73,6 +82,28 @@
     }
 
     .dot.active { background: rgba(86, 211, 100, 0.55); }
+
+    .mode-switch {
+      display: inline-flex;
+      border: 1px solid var(--win-border);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .mode-switch a {
+      padding: 0.24rem 0.6rem;
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 0.74rem;
+    }
+
+    .mode-switch a.active {
+      background: rgba(86, 211, 100, 0.16);
+      color: var(--prompt);
+      font-weight: 600;
+    }
+
+    .mode-switch a:hover { color: var(--fg); }
 
     .screen {
       padding: 2rem 1.85rem 1.65rem;
@@ -141,6 +172,11 @@
       stroke: #56d364;
     }
 
+    .svg-link.err:hover rect {
+      fill: rgba(68, 34, 38, 0.96);
+      stroke: #f28585;
+    }
+
     .cards {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
@@ -165,10 +201,19 @@
       transform: translateY(-2px);
     }
 
+    .card-link.err-card:hover {
+      border-color: var(--warn);
+      background: rgba(242, 133, 133, 0.10);
+    }
+
     .card-title {
       margin: 0 0 0.3rem;
       font-size: 0.85rem;
       color: var(--path);
+    }
+
+    .card-link.err-card .card-title {
+      color: var(--warn);
     }
 
     .card-link p {
@@ -243,13 +288,18 @@
 <body>
   <article class="terminal-window">
     <header class="titlebar">
-      <div class="window-dots" aria-hidden="true">
-        <span class="dot active"></span>
-        <span class="dot"></span>
-        <span class="dot"></span>
+      <div class="title-left">
+        <div class="window-dots" aria-hidden="true">
+          <span class="dot active"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+        </div>
+        <span>l4x9k1 — ~/kernel/distros</span>
       </div>
-      <span>l4x9k1 — ~/kernel/distros</span>
-      <span>utf-8 · no-js</span>
+      <nav class="mode-switch" aria-label="Modus wählen">
+        <a class="active" href="/">USER-MOD</a>
+        <a href="/nerd.html">NERD-MOD</a>
+      </nav>
     </header>
 
     <main class="screen">
@@ -258,11 +308,11 @@
       </p>
 
       <p class="intro">
-        Ein gemeinsamer Kern, vier große Entwicklungslinien. Klicke im Baum oder in den Verzeichnis-Karten auf einen Knoten, um den jeweiligen Raum zu öffnen – von unten nach oben (Low → High).
+        Ein gemeinsamer Kern, vier große Entwicklungslinien – und ein eigener Ausweichpfad für unfertige Räume. Klicke im Baum oder in den Karten direkt in den jeweiligen Raum.
       </p>
 
       <div class="tree-box">
-        <svg viewBox="0 0 880 410" role="img" aria-label="Klickbares Baumschema der Distributionsfamilien ausgehend vom Kernel">
+        <svg viewBox="0 0 880 420" role="img" aria-label="Klickbares Baumschema der Distributionsfamilien und Sonderseiten">
           <g stroke="rgba(121, 192, 255, 0.45)" stroke-width="1.6" fill="none">
             <path d="M440,62 L440,94 L125,94 L125,130" />
             <path d="M440,94 L345,94 L345,130" />
@@ -280,8 +330,13 @@
           </g>
 
           <a class="svg-link root" href="/kernel/">
-            <rect x="330" y="18" width="220" height="44" rx="7" fill="rgba(24, 44, 36, 0.92)" stroke="rgba(86, 211, 100, 0.65)" stroke-width="1.5"/>
-            <text x="440" y="45" text-anchor="middle" fill="#d9e2ec" font-size="13" font-weight="600">/kernel (kernel.org)</text>
+            <rect x="255" y="18" width="220" height="44" rx="7" fill="rgba(24, 44, 36, 0.92)" stroke="rgba(86, 211, 100, 0.65)" stroke-width="1.5"/>
+            <text x="365" y="45" text-anchor="middle" fill="#d9e2ec" font-size="13" font-weight="600">/kernel (kernel.org)</text>
+          </a>
+
+          <a class="svg-link err" href="/404.html">
+            <rect x="515" y="18" width="145" height="44" rx="7" fill="rgba(48, 24, 28, 0.90)" stroke="rgba(242, 133, 133, 0.65)" stroke-width="1.5"/>
+            <text x="587" y="45" text-anchor="middle" fill="#f28585" font-size="12.5" font-weight="600">/404.html (Baustelle)</text>
           </a>
 
           <g font-size="12.5" font-weight="600" text-anchor="middle" fill="#d9e2ec">
@@ -357,8 +412,12 @@
           <h2 class="card-title">/andere/</h2>
           <p>Eigenständige Wege mit openSUSE, Slackware, Gentoo und Alpine.</p>
         </a>
+        <a class="card-link err-card" href="/404.html">
+          <h2 class="card-title">/404.html</h2>
+          <p>Baustellen- und Fehlerraum mit der Patrick-Tux-Szene und direktem Rückweg.</p>
+        </a>
       </section>
-      
+
       <details>
         <summary>cat ./kernel.org.short — Was steckt im Kern, was kommt von außen?</summary>
         <div class="details-body">
@@ -386,7 +445,7 @@
 
     <footer>
       <span>status: ok · js: off · cookies: none</span>
-      <span><a href="/impressum">impressum</a></span>
+      <span><a href="/404.html">404-ansicht</a> · <a href="/impressum">impressum</a></span>
     </footer>
   </article>
 </body>
