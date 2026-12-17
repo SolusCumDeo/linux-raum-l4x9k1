@@ -18,6 +18,13 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
+    if (url.pathname === "/health") {
+      return new Response("ok", {
+        status: 200,
+        headers: { "content-type": "text/plain; charset=utf-8" },
+      });
+    }
+
     if (url.pathname === "/impressum" || url.pathname === "/impressum/") {
       url.pathname = "/impressum.html";
     }
@@ -26,7 +33,8 @@ export default {
       return env.ASSETS.fetch(request);
     }
 
-    const assetResponse = await env.ASSETS.fetch(new Request(url, request));
+    const assetRequest = new Request(url.toString(), request);
+    const assetResponse = await env.ASSETS.fetch(assetRequest);
     if (!assetResponse.ok) return assetResponse;
 
     const required = ["IMPRINT_NAME", "IMPRINT_STREET", "IMPRINT_POSTAL_CITY"];
