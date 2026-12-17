@@ -25,6 +25,14 @@ export default {
       });
     }
 
+    if (url.pathname === "/warum" || url.pathname.startsWith("/warum/")) {
+      const rest = url.pathname.slice("/warum".length);
+      const destination = new URL("https://warum.nexus-genesis-it.workers.dev");
+      destination.pathname = rest || "/";
+      destination.search = url.search;
+      return Response.redirect(destination.toString(), 308);
+    }
+
     if (url.pathname === "/") {
       return env.ASSETS.fetch(new Request(new URL("/index.html", url), request));
     }
@@ -37,7 +45,6 @@ export default {
       return env.ASSETS.fetch(request);
     }
 
-    const assetRequest = new Request(url.toString(), request);
     const assetResponse = await env.ASSETS.fetch(new Request(new URL("/impressum", url), request));
     if (!assetResponse.ok) return assetResponse;
 
