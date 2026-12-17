@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <title>~/l4x9k1 — Nerd-Mod (Distributionen &amp; System-Taxonomie)</title>
+  <title>~/l4x9k1 — Nerd-Mod (Architektur &amp; System-Taxonomie)</title>
   <style>
     :root {
       --bg-outer: #07090d;
@@ -20,7 +20,9 @@
       --amber: #e3b341;
     }
 
-    * { box-sizing: border-box; }
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
 
     body {
       margin: 0;
@@ -120,6 +122,50 @@
       font-size: 0.84rem;
       max-width: 78ch;
     }
+
+    /* Drei-Zonen-Spiegelung: Von Neumann -> Firmware/UEFI -> Kernel */
+    .boot-split {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 0.85rem;
+      margin: 0.75rem 0 1.5rem;
+    }
+
+    .split-zone {
+      padding: 0.9rem 1rem;
+      background: rgba(9, 12, 16, 0.62);
+      border: 1px solid var(--win-border);
+      border-radius: 8px;
+    }
+
+    .split-zone.hw { border-top: 2px solid var(--blue); }
+    .split-zone.fw { border-top: 2px solid var(--amber); }
+    .split-zone.sw { border-top: 2px solid var(--green); }
+
+    .zone-tag {
+      display: block;
+      font-size: 0.7rem;
+      color: var(--muted);
+      margin-bottom: 0.25rem;
+    }
+
+    .split-zone.hw .zone-tag { color: var(--blue); }
+    .split-zone.fw .zone-tag { color: var(--amber); }
+    .split-zone.sw .zone-tag { color: var(--green); }
+
+    .split-zone h2 {
+      margin: 0 0 0.35rem;
+      font-size: 0.84rem;
+      color: var(--fg);
+    }
+
+    .split-zone p {
+      margin: 0;
+      font-size: 0.79rem;
+      color: var(--muted);
+    }
+
+    .split-zone code { color: var(--fg); }
 
     .matrix {
       width: 100%;
@@ -239,11 +285,33 @@
       </div>
       <nav class="mode-switch" aria-label="Modus wählen">
         <a href="/">USER-MOD</a>
-        <a class="active" href="/nerd.html">NERD-MOD</a>
+        <a class="active" href="/nerd.html" aria-current="page">NERD-MOD</a>
       </nav>
     </header>
 
     <main class="screen">
+      <p class="cmd">
+        <span class="user">sys@l4x9k1</span><span class="sep">:</span><span class="dir">~</span><span class="sep">$</span> cat ./boot-stack.spec
+      </p>
+
+      <section class="boot-split" aria-label="Architektur-Schichten von Hardware bis Kernel">
+        <div class="split-zone hw">
+          <span class="zone-tag">01 · HARDWARE (ZUSE / VON NEUMANN)</span>
+          <h2>Rechenwerk &amp; Speicher</h2>
+          <p>CPU (ALU/CU), DRAM, I/O-Busse (PCIe/USB) und persistenter Speicher. Historisch von Zuses binärer Programmgesteuerung bis zur Von-Neumann-Architektur (in modernen CPUs auf Cache-Ebene meist hybrid mit Harvard-Trennung L1i/L1d).</p>
+        </div>
+        <div class="split-zone fw">
+          <span class="zone-tag">02 · FIRMWARE / MIDDLEWARE (ROM)</span>
+          <h2>BIOS / UEFI &amp; Boot-Übergabe</h2>
+          <p>Nichtflüchtiger Flash/ROM initialisiert Speichercontroller, enumeriert Busse, führt POST aus und übergibt via EFI-Stub oder Bootloader (z. B. <code>GRUB</code>/<code>systemd-boot</code>) samt <code>initramfs</code> an den Kernel.</p>
+        </div>
+        <div class="split-zone sw">
+          <span class="zone-tag">03 · SOFTWARE (RING 0 / KERNEL)</span>
+          <h2>Kernel &amp; Userspace-Vertrag</h2>
+          <p>Ab Entry-Point übernimmt der Linux-Kernel (<code>kernel.org</code>) Scheduling, Memory-Management, Treiber, VFS und Syscall-ABI und startet PID 1 im Userspace.</p>
+        </div>
+      </section>
+
       <p class="cmd">
         <span class="user">sys@l4x9k1</span><span class="sep">:</span><span class="dir">~/distros</span><span class="sep">$</span> cat ./taxonomy.matrix
       </p>
@@ -322,11 +390,12 @@
       </section>
 
       <p class="cmd">
-        <span class="user">sys@l4x9k1</span><span class="sep">:</span><span class="dir">~/distros</span><span class="sep">$</span> ls -d /kernel /debian /redhat /arch /andere
+        <span class="user">sys@l4x9k1</span><span class="sep">:</span><span class="dir">~/distros</span><span class="sep">$</span> ls -d /kernel /fs /debian /redhat /arch /andere
       </p>
 
       <nav class="doors" aria-label="Räume im Projekt">
         <a href="/kernel/">/kernel/</a>
+        <a href="/fs/">/fs/</a>
         <a href="/debian/">/debian/</a>
         <a href="/redhat/">/redhat/</a>
         <a href="/arch/">/arch/</a>
