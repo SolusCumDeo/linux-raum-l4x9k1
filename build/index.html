@@ -18,7 +18,6 @@
       --prompt: #56d364;
       --path: #79c0ff;
       --amber: #e3b341;
-      --accent-soft: rgba(121, 192, 255, 0.12);
     }
 
     *, *::before, *::after {
@@ -40,7 +39,7 @@
     }
 
     .terminal-window {
-      max-width: 960px;
+      max-width: 980px;
       margin: 0 auto;
       background: var(--win-bg);
       border: 1px solid var(--win-border);
@@ -160,7 +159,7 @@
     svg {
       display: block;
       width: 100%;
-      min-width: 720px;
+      min-width: 780px;
       height: auto;
     }
 
@@ -178,7 +177,6 @@
       stroke: #56d364;
     }
 
-    /* Lebendiger FS-Befehl statt statischer Kartenwand */
     .fs-console {
       margin: 0.9rem 0 1.5rem;
       padding: 1rem 1.15rem;
@@ -309,97 +307,115 @@
 
     <main class="screen">
       <p class="cmd">
-        <span class="user">raum@l4x9k1</span><span class="sep">:</span><span class="dir">~/kernel</span><span class="sep">$</span> tree --depth=3 --clickable<span class="cursor" aria-hidden="true"></span>
+        <span class="user">raum@l4x9k1</span><span class="sep">:</span><span class="dir">~/kernel</span><span class="sep">$</span> tree --depth=3 --with-notes<span class="cursor" aria-hidden="true"></span>
       </p>
 
       <p class="intro">
-        Ein gemeinsamer Kern, vier große Entwicklungslinien. Klicke im Baum direkt auf einen Knoten – von unten nach oben (Low → High).
+        Ein gemeinsamer Kern, vier große Linien und ihre Ableger – direkt mit Kurznotizen im Baum verknüpft (von unten nach oben: Low → High).
       </p>
 
       <div class="tree-box">
-        <svg viewBox="0 0 880 410" role="img" aria-label="Klickbares Baumschema der Distributionsfamilien ausgehend vom Kernel">
+        <svg viewBox="0 0 920 465" role="img" aria-label="Klickbares Baumschema der Distributionsfamilien mit Kurzbeschreibungen">
           <g stroke="rgba(121, 192, 255, 0.45)" stroke-width="1.6" fill="none">
-            <path d="M440,62 L440,94 L125,94 L125,130" />
-            <path d="M440,94 L345,94 L345,130" />
-            <path d="M440,94 L555,94 L555,130" />
-            <path d="M440,94 L755,94 L755,130" />
-            <path d="M125,174 L125,220" />
-            <path d="M125,264 L125,294 L70,294 L70,320" />
-            <path d="M125,294 L185,294 L185,320" />
-            <path d="M345,174 L345,220" />
-            <path d="M345,264 L345,320" />
-            <path d="M555,174 L555,220" />
-            <path d="M555,264 L555,320" />
-            <path d="M755,174 L755,220" />
-            <path d="M755,264 L755,320" />
+            <path d="M460,68 L460,100 L125,100 L125,134" />
+            <path d="M460,100 L350,100 L350,134" />
+            <path d="M460,100 L575,100 L575,134" />
+            <path d="M460,100 L790,100 L790,134" />
+
+            <path d="M125,188 L125,232" />
+            <path d="M125,286 L125,316 L68,316 L68,342" />
+            <path d="M125,316 L186,316 L186,342" />
+
+            <path d="M350,188 L350,232" />
+            <path d="M350,286 L350,342" />
+
+            <path d="M575,188 L575,232" />
+            <path d="M575,286 L575,342" />
+
+            <path d="M790,188 L790,232" />
+            <path d="M790,286 L790,342" />
           </g>
 
           <a class="svg-link root" href="/kernel/">
-            <rect x="330" y="18" width="220" height="44" rx="7" fill="rgba(24, 44, 36, 0.92)" stroke="rgba(86, 211, 100, 0.65)" stroke-width="1.5"/>
-            <text x="440" y="45" text-anchor="middle" fill="#d9e2ec" font-size="13" font-weight="600">/kernel (kernel.org)</text>
+            <rect x="330" y="14" width="260" height="54" rx="7" fill="rgba(24, 44, 36, 0.92)" stroke="rgba(86, 211, 100, 0.65)" stroke-width="1.5"/>
+            <text x="460" y="37" text-anchor="middle" fill="#d9e2ec" font-size="13" font-weight="600">/kernel (kernel.org)</text>
+            <text x="460" y="55" text-anchor="middle" fill="#8fd69b" font-size="10.5">Kern: Prozesse, Speicher, Treiber</text>
           </a>
 
-          <g font-size="12.5" font-weight="600" text-anchor="middle" fill="#d9e2ec">
+          <g text-anchor="middle">
             <a class="svg-link" href="/debian/">
-              <rect x="42" y="130" width="166" height="44" rx="6" fill="rgba(22, 29, 37, 0.95)" stroke="rgba(121, 192, 255, 0.48)"/>
-              <text x="125" y="156">Debian (.deb / apt)</text>
+              <rect x="32" y="134" width="186" height="54" rx="6" fill="rgba(22, 29, 37, 0.95)" stroke="rgba(121, 192, 255, 0.48)"/>
+              <text x="125" y="157" fill="#d9e2ec" font-size="12.5" font-weight="600">Debian (.deb / apt)</text>
+              <text x="125" y="175" fill="#8b98a6" font-size="10">stabile Basis &amp; Pakete</text>
             </a>
 
             <a class="svg-link" href="/redhat/">
-              <rect x="255" y="130" width="180" height="44" rx="6" fill="rgba(22, 29, 37, 0.95)" stroke="rgba(121, 192, 255, 0.48)"/>
-              <text x="345" y="156">Red Hat / Fedora (.rpm)</text>
+              <rect x="252" y="134" width="196" height="54" rx="6" fill="rgba(22, 29, 37, 0.95)" stroke="rgba(121, 192, 255, 0.48)"/>
+              <text x="350" y="157" fill="#d9e2ec" font-size="12.5" font-weight="600">Red Hat / Fedora (.rpm)</text>
+              <text x="350" y="175" fill="#8b98a6" font-size="10">Enterprise &amp; dnf-Ökosystem</text>
             </a>
 
             <a class="svg-link" href="/arch/">
-              <rect x="475" y="130" width="160" height="44" rx="6" fill="rgba(22, 29, 37, 0.95)" stroke="rgba(121, 192, 255, 0.48)"/>
-              <text x="555" y="156">Arch (pacman)</text>
+              <rect x="485" y="134" width="180" height="54" rx="6" fill="rgba(22, 29, 37, 0.95)" stroke="rgba(121, 192, 255, 0.48)"/>
+              <text x="575" y="157" fill="#d9e2ec" font-size="12.5" font-weight="600">Arch (pacman)</text>
+              <text x="575" y="175" fill="#8b98a6" font-size="10">Rolling Release &amp; KISS</text>
             </a>
 
             <a class="svg-link" href="/andere/">
-              <rect x="670" y="130" width="170" height="44" rx="6" fill="rgba(22, 29, 37, 0.95)" stroke="rgba(121, 192, 255, 0.48)"/>
-              <text x="755" y="156">Eigenständige Linien</text>
+              <rect x="695" y="134" width="190" height="54" rx="6" fill="rgba(22, 29, 37, 0.95)" stroke="rgba(121, 192, 255, 0.48)"/>
+              <text x="790" y="157" fill="#d9e2ec" font-size="12.5" font-weight="600">Eigenständige Linien</text>
+              <text x="790" y="175" fill="#8b98a6" font-size="10">eigene Wege &amp; Konzepte</text>
             </a>
           </g>
 
-          <g font-size="11.5" text-anchor="middle" fill="#b7c4d1">
+          <g text-anchor="middle">
             <a class="svg-link" href="/debian/ubuntu/">
-              <rect x="60" y="220" width="130" height="44" rx="6" fill="rgba(15, 20, 26, 0.92)" stroke="rgba(139, 148, 158, 0.38)"/>
-              <text x="125" y="246">Ubuntu</text>
+              <rect x="52" y="232" width="146" height="54" rx="6" fill="rgba(15, 20, 26, 0.92)" stroke="rgba(139, 148, 158, 0.38)"/>
+              <text x="125" y="255" fill="#d9e2ec" font-size="11.5" font-weight="600">Ubuntu</text>
+              <text x="125" y="273" fill="#7f8d9b" font-size="9.8">LTS &amp; breiter Desktop</text>
             </a>
             <a class="svg-link" href="/debian/mint/">
-              <rect x="16" y="320" width="108" height="42" rx="6" fill="rgba(15, 20, 26, 0.92)" stroke="rgba(139, 148, 158, 0.28)"/>
-              <text x="70" y="345">Linux Mint</text>
+              <rect x="12" y="342" width="112" height="54" rx="6" fill="rgba(15, 20, 26, 0.92)" stroke="rgba(139, 148, 158, 0.28)"/>
+              <text x="68" y="365" fill="#b7c4d1" font-size="11">Linux Mint</text>
+              <text x="68" y="383" fill="#7f8d9b" font-size="9.5">klassischer Desktop</text>
             </a>
             <a class="svg-link" href="/debian/popos/">
-              <rect x="136" y="320" width="98" height="42" rx="6" fill="rgba(15, 20, 26, 0.92)" stroke="rgba(139, 148, 158, 0.28)"/>
-              <text x="185" y="345">Pop!_OS</text>
+              <rect x="132" y="342" width="108" height="54" rx="6" fill="rgba(15, 20, 26, 0.92)" stroke="rgba(139, 148, 158, 0.28)"/>
+              <text x="186" y="365" fill="#b7c4d1" font-size="11">Pop!_OS</text>
+              <text x="186" y="383" fill="#7f8d9b" font-size="9.5">Workstation &amp; COSMIC</text>
             </a>
 
             <a class="svg-link" href="/redhat/rhel-centos/">
-              <rect x="265" y="220" width="160" height="44" rx="6" fill="rgba(15, 20, 26, 0.92)" stroke="rgba(139, 148, 158, 0.38)"/>
-              <text x="345" y="246">RHEL / CentOS Stream</text>
+              <rect x="262" y="232" width="176" height="54" rx="6" fill="rgba(15, 20, 26, 0.92)" stroke="rgba(139, 148, 158, 0.38)"/>
+              <text x="350" y="255" fill="#d9e2ec" font-size="11.5" font-weight="600">RHEL / CentOS Stream</text>
+              <text x="350" y="273" fill="#7f8d9b" font-size="9.8">Server-ABI &amp; SELinux</text>
             </a>
             <a class="svg-link" href="/redhat/alma-rocky/">
-              <rect x="265" y="320" width="160" height="42" rx="6" fill="rgba(15, 20, 26, 0.92)" stroke="rgba(139, 148, 158, 0.28)"/>
-              <text x="345" y="345">AlmaLinux / Rocky</text>
+              <rect x="262" y="342" width="176" height="54" rx="6" fill="rgba(15, 20, 26, 0.92)" stroke="rgba(139, 148, 158, 0.28)"/>
+              <text x="350" y="365" fill="#b7c4d1" font-size="11">AlmaLinux / Rocky</text>
+              <text x="350" y="383" fill="#7f8d9b" font-size="9.5">RHEL-kompatible Klone</text>
             </a>
 
             <a class="svg-link" href="/arch/endeavouros/">
-              <rect x="485" y="220" width="140" height="44" rx="6" fill="rgba(15, 20, 26, 0.92)" stroke="rgba(139, 148, 158, 0.38)"/>
-              <text x="555" y="246">EndeavourOS</text>
+              <rect x="495" y="232" width="160" height="54" rx="6" fill="rgba(15, 20, 26, 0.92)" stroke="rgba(139, 148, 158, 0.38)"/>
+              <text x="575" y="255" fill="#d9e2ec" font-size="11.5" font-weight="600">EndeavourOS</text>
+              <text x="575" y="273" fill="#7f8d9b" font-size="9.8">archnaher Schnellstart</text>
             </a>
             <a class="svg-link" href="/arch/manjaro/">
-              <rect x="485" y="320" width="140" height="42" rx="6" fill="rgba(15, 20, 26, 0.92)" stroke="rgba(139, 148, 158, 0.28)"/>
-              <text x="555" y="345">Manjaro</text>
+              <rect x="495" y="342" width="160" height="54" rx="6" fill="rgba(15, 20, 26, 0.92)" stroke="rgba(139, 148, 158, 0.28)"/>
+              <text x="575" y="365" fill="#b7c4d1" font-size="11">Manjaro</text>
+              <text x="575" y="383" fill="#7f8d9b" font-size="9.5">eigene Paket-Branches</text>
             </a>
 
             <a class="svg-link" href="/andere/opensuse-slackware/">
-              <rect x="675" y="220" width="160" height="44" rx="6" fill="rgba(15, 20, 26, 0.92)" stroke="rgba(139, 148, 158, 0.38)"/>
-              <text x="755" y="246">openSUSE / Slackware</text>
+              <rect x="700" y="232" width="180" height="54" rx="6" fill="rgba(15, 20, 26, 0.92)" stroke="rgba(139, 148, 158, 0.38)"/>
+              <text x="790" y="255" fill="#d9e2ec" font-size="11.5" font-weight="600">openSUSE / Slackware</text>
+              <text x="790" y="273" fill="#7f8d9b" font-size="9.8">YaST/Btrfs &amp; Tradition</text>
             </a>
             <a class="svg-link" href="/andere/gentoo-alpine/">
-              <rect x="675" y="320" width="160" height="42" rx="6" fill="rgba(15, 20, 26, 0.92)" stroke="rgba(139, 148, 158, 0.28)"/>
-              <text x="755" y="345">Gentoo / Alpine</text>
+              <rect x="700" y="342" width="180" height="54" rx="6" fill="rgba(15, 20, 26, 0.92)" stroke="rgba(139, 148, 158, 0.28)"/>
+              <text x="790" y="365" fill="#b7c4d1" font-size="11">Gentoo / Alpine</text>
+              <text x="790" y="383" fill="#7f8d9b" font-size="9.5">Source-Portage &amp; musl</text>
             </a>
           </g>
         </svg>
