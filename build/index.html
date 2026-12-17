@@ -20,7 +20,9 @@
       --accent-soft: rgba(121, 192, 255, 0.12);
     }
 
-    * { box-sizing: border-box; }
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
 
     body {
       margin: 0;
@@ -80,7 +82,9 @@
       border: 1px solid rgba(255, 255, 255, 0.08);
     }
 
-    .dot.active { background: rgba(86, 211, 100, 0.55); }
+    .dot.active {
+      background: rgba(86, 211, 100, 0.55);
+    }
 
     .mode-switch {
       display: inline-flex;
@@ -102,7 +106,9 @@
       font-weight: 600;
     }
 
-    .mode-switch a:hover { color: var(--fg); }
+    .mode-switch a:hover {
+      color: var(--fg);
+    }
 
     .screen {
       padding: 2rem 1.85rem 1.65rem;
@@ -235,10 +241,19 @@
     }
 
     .details-body {
-      padding: 0.1rem 1rem 0.95rem 1.75rem;
+      padding: 0.75rem 1rem 0.95rem 1.75rem;
       font-size: 0.83rem;
       color: var(--muted);
       border-top: 1px solid rgba(139, 148, 158, 0.16);
+    }
+
+    .details-body a {
+      color: var(--path);
+      text-decoration: none;
+    }
+
+    .details-body a:hover {
+      text-decoration: underline;
     }
 
     footer {
@@ -389,10 +404,14 @@
         <span class="user">raum@l4x9k1</span><span class="sep">:</span><span class="dir">~/kernel</span><span class="sep">$</span> ls -1 ./rooms/
       </p>
 
-      <section class="cards">
+      <section class="cards" aria-label="Räume im Projekt">
         <a class="card-link" href="/kernel/">
           <h2 class="card-title">/kernel/</h2>
           <p>Was in kernel.org steckt (Prozesse, Speicher, Treiber, VFS) und wo Distributionen ansetzen.</p>
+        </a>
+        <a class="card-link" href="/fs/">
+          <h2 class="card-title">/fs/</h2>
+          <p>Die Zimmer unter /: /dev, /sys, /proc sowie /etc, /usr, /var und /home.</p>
         </a>
         <a class="card-link" href="/debian/">
           <h2 class="card-title">/debian/</h2>
@@ -422,7 +441,7 @@
       <details>
         <summary>cat ./next.step — Wie geht es nach dem Baum weiter?</summary>
         <div class="details-body">
-          Sobald der Unterschied zwischen Kernel und Distribution klar ist, folgen die Dateisystem-Hierarchie (/proc, /sys, /etc, /var, /home), Zugriffsrechte und der Alltag auf der Shell.
+          Sobald der Unterschied zwischen Kernel und Distribution klar ist, folgen die Dateisystem-Hierarchie (<a href="/fs/">/fs/</a>: /dev, /sys, /proc, /etc, /usr, /var, /home), Zugriffsrechte und der Alltag auf der Shell.
         </div>
       </details>
 
