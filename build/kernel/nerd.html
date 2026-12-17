@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <title>~/l4x9k1 — Nerd-Mod (Systemarchitektur &amp; Hardware)</title>
+  <title>~/l4x9k1/kernel — Nerd-Mod (Systemarchitektur &amp; Hardware)</title>
   <style>
     :root {
       --bg-outer: #07090d;
@@ -20,7 +20,9 @@
       --amber: #e3b341;
     }
 
-    * { box-sizing: border-box; }
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
 
     body {
       margin: 0;
@@ -254,12 +256,12 @@
           <span class="dot active"></span>
           <span class="dot"></span>
         </div>
-        <span>l4x9k1 — ~/nerd.html</span>
+        <span>l4x9k1 — /kernel/nerd.html</span>
         <a class="top-home" href="/">← start (/)</a>
       </div>
       <nav class="mode-switch" aria-label="Modus wählen">
         <a href="/kernel/">USER-MOD</a>
-        <a class="active" href="/nerd.html">NERD-MOD</a>
+        <a class="active" href="/kernel/nerd.html" aria-current="page">NERD-MOD</a>
       </nav>
     </header>
 
@@ -366,7 +368,7 @@
 
       <nav class="doors" aria-label="Räume im Projekt">
         <a href="/">/ (Start)</a>
-        <a href="/kernel/">/kernel/</a>
+        <a href="/fs/">/fs/</a>
         <a href="/debian/">/debian/</a>
         <a href="/redhat/">/redhat/</a>
         <a href="/arch/">/arch/</a>
