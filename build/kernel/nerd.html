@@ -199,6 +199,19 @@
 
     <main class="screen">
       <p class="cmd">
+        <span class="user">sys@l4x9k1</span><span class="sep">:</span><span class="dir">~/schema</span><span class="sep">$</span> cat ./rechner-topologie.txt
+      </p>
+    
+      <pre class="schema-diagram" aria-label="Schematischer Aufbau des Rechners von Userspace bis Hardware">
+        [USERSPACE / RING 3]   -- syscall / svc (ABI) -->   [KERNEL / RING 0]
+          (Shells · Tools · Apps)                           (Sched · MM · VFS · cgroups)
+                 |                                                    |
+            (glibc / musl)                                    (IRQ · DMA · SoftIRQ)
+                                                                      v
+                                                 [CPU CORE · L1–L3 CACHE · MMU] <---> [DRAM / NUMA]
+                                                                      \_______________ [PCIe · NVMe · NIC]
+      </pre>
+      <p class="cmd">
         <span class="user">sys@l4x9k1</span><span class="sep">:</span><span class="dir">~/arch</span><span class="sep">$</span> cat ./system-architecture.spec
       </p>
 
