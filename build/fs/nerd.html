@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>~/l4x9k1/fs — Nerd-Mod (FHS &amp; Kernel-VFS)</title>
+  <style>
+    :root {
+      --bg-outer: #07090d;
+      --glow-a: rgba(86, 211, 100, 0.08);
+      --glow-b: rgba(121, 192, 255, 0.09);
+      --win-bg: rgba(13, 17, 23, 0.90);
+      --win-header: rgba(20, 26, 34, 0.95);
+      --win-border: rgba(139, 148, 158, 0.24);
+      --fg: #d9e2ec;
+      --muted: #8b98a6;
+      --green: #56d364;
+      --blue: #79c0ff;
+      --amber: #e3b341;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 2rem 1.25rem;
+      background-color: var(--bg-outer);
+      background-image:
+        radial-gradient(circle at 15% 10%, var(--glow-a), transparent 40%),
+        radial-gradient(circle at 85% 90%, var(--glow-b), transparent 42%);
+      color: var(--fg);
+      font-family: ui-monospace, "Cascadia Code", "JetBrains Mono", "Liberation Mono", Menlo, Monaco, Consolas, monospace;
+      font-size: 0.9rem;
+      line-height: 1.62;
+    }
+
+    .terminal-window {
+      max-width: 980px;
+      margin: 0 auto;
+      background: var(--win-bg);
+      border: 1px solid var(--win-border);
+      border-radius: 12px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.62);
+      overflow: hidden;
+    }
+
+    .titlebar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      padding: 0.72rem 1.1rem;
+      background: var(--win-header);
+      border-bottom: 1px solid var(--win-border);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .title-left {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .top-home {
+      color: var(--blue);
+      text-decoration: none;
+    }
+    .top-home:hover { text-decoration: underline; }
+
+    .mode-switch {
+      display: inline-flex;
+      border: 1px solid var(--win-border);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .mode-switch a {
+      padding: 0.24rem 0.65rem;
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 0.74rem;
+    }
+
+    .mode-switch a.active {
+      background: rgba(121, 192, 255, 0.16);
+      color: var(--blue);
+      font-weight: 600;
+    }
+
+    .mode-switch a:hover { color: var(--fg); }
+
+    .screen { padding: 1.85rem 1.8rem 1.55rem; }
+
+    .cmd { margin: 1.35rem 0 0.75rem; font-size: 0.9rem; word-break: break-word; }
+    .cmd:first-child { margin-top: 0; }
+    .cmd .user { color: var(--green); }
+    .cmd .sep { color: var(--muted); }
+    .cmd .dir { color: var(--blue); }
+
+    .lead {
+      margin: 0 0 1.15rem;
+      padding-left: 0.95rem;
+      border-left: 2px solid rgba(121, 192, 255, 0.45);
+      color: var(--muted);
+      font-size: 0.84rem;
+      max-width: 78ch;
+    }
+
+    .fhs-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.75rem 0 1.35rem;
+      font-size: 0.8rem;
+    }
+
+    .fhs-table th,
+    .fhs-table td {
+      padding: 0.6rem 0.72rem;
+      border: 1px solid var(--win-border);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .fhs-table th {
+      background: rgba(24, 31, 39, 0.88);
+      color: var(--green);
+      font-weight: 600;
+    }
+
+    .fhs-table td { color: var(--muted); }
+    .fhs-table code { color: var(--fg); }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 0.9rem;
+      margin: 0.75rem 0 1.25rem;
+    }
+
+    .panel {
+      padding: 0.95rem 1.05rem;
+      background: rgba(9, 12, 16, 0.62);
+      border: 1px solid var(--win-border);
+      border-radius: 8px;
+    }
+
+    .panel-tag {
+      display: inline-block;
+      margin-bottom: 0.35rem;
+      font-size: 0.72rem;
+      color: var(--amber);
+    }
+
+    .panel h2 {
+      margin: 0 0 0.42rem;
+      font-size: 0.84rem;
+      color: var(--blue);
+    }
+
+    .panel p {
+      margin: 0;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .panel code { color: var(--fg); }
+
+    footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      padding: 0.85rem 1.8rem;
+      border-top: 1px solid var(--win-border);
+      background: rgba(9, 12, 16, 0.42);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    footer a { color: var(--blue); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <article class="terminal-window">
+    <header class="titlebar">
+      <div class="title-left">
+        <span>l4x9k1 — /fs/nerd.html</span>
+        <a class="top-home" href="/">← start (/)</a>
+      </div>
+      <nav class="mode-switch" aria-label="Modus wählen">
+        <a href="/fs/">USER-MOD</a>
+        <a class="active" href="/fs/nerd.html">NERD-MOD</a>
+      </nav>
+    </header>
+
+    <main class="screen">
+      <p class="cmd">
+        <span class="user">sys@l4x9k1</span><span class="sep">:</span><span class="dir">/</span><span class="sep">$</span> mount -t proc,sysfs,devtmpfs --list-fhs
+      </p>
+
+      <p class="lead">
+        Unter dem Wurzelverzeichnis <code>/</code> treffen kernelgenerierte Pseudo- und Gerätedateisysteme auf den <strong>Filesystem Hierarchy Standard (FHS)</strong> und distributionsspezifische Userspace-Konventionen.
+      </p>
+
+      <table class="fhs-table" aria-label="Kernel-Schnittstellen und FHS-Verzeichnisse unter /">
+        <thead>
+          <tr>
+            <th>Pfad</th>
+            <th>Mechanismus / Typ</th>
+            <th>Semantik &amp; Rolle</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>/dev</code></td>
+            <td><code>devtmpfs</code> + <code>udev</code></td>
+            <td>Character- und Block-Device-Nodes zur Kommunikation mit Treibern und Hardware-Schnittstellen.</td>
+          </tr>
+          <tr>
+            <td><code>/sys</code></td>
+            <td><code>sysfs</code></td>
+            <td>Hierarchische Export-Sicht auf Kernel-Objekte (<code>kobject</code>), Busse, Geräte, Treiber und Attribute.</td>
+          </tr>
+          <tr>
+            <td><code>/proc</code></td>
+            <td><code>procfs</code></td>
+            <td>Prozesstabelle (PID-Verzeichnisse) sowie ausgewählte Kernel-Parameter und Laufzeitstatistiken.</td>
+          </tr>
+          <tr>
+            <td><code>/etc</code></td>
+            <td>FHS · Host-spezifisch</td>
+            <td>Statische systemweite Konfigurationsdateien (Netzwerk, Dienste, Auth, Init/Units).</td>
+          </tr>
+          <tr>
+            <td><code>/usr</code></td>
+            <td>FHS · Statisch / Geteilt</td>
+            <td>Installierte Binaries, Bibliotheken, Header und Architektur-unabhängige Daten (<code>/usr-merge</code> beachten).</td>
+          </tr>
+          <tr>
+            <td><code>/var</code></td>
+            <td>FHS · Variabel</td>
+            <td>Veränderliche Daten im laufenden Betrieb: Logs, Spool, Caches, Paket- und Datenbankzustände.</td>
+          </tr>
+          <tr>
+            <td><code>/home</code></td>
+            <td>FHS · Benutzerdaten</td>
+            <td>Persönliche Arbeitsverzeichnisse und benutzerspezifische Konfigurationen regulärer Accounts.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p class="cmd">
+        <span class="user">sys@l4x9k1</span><span class="sep">:</span><span class="dir">/</span><span class="sep">$</span> cat ./vfs-vs-distro.spec
+      </p>
+
+      <section class="grid-2" aria-label="Trennung von Kernel-VFS und Distributions-Konventionen">
+        <div class="panel">
+          <span class="panel-tag">[KERNEL-VFS · INODE / DENTRY]</span>
+          <h2>01 / Virtuelle Dateisysteme im Kern</h2>
+          <p><code>/proc</code>, <code>/sys</code> und <code>/dev</code> bilden keinen klassischen Platteninhalt ab, sondern exponieren Kernel-Zustände und Treiber-Schnittstellen über die einheitliche VFS-Schicht (<code>open</code>, <code>read</code>, <code>write</code>, <code>ioctl</code>).</p>
+        </div>
+        <div class="panel">
+          <span class="panel-tag">[FHS · /USR-MERGE · DISTRO-POLITIK]</span>
+          <h2>02 / Reibungspunkte zwischen Linien</h2>
+          <p>Während <code>/proc</code>, <code>/sys</code> und <code>/dev</code> weitgehend standardisiert sind, weichen <code>/etc</code>-Layouts, <code>/usr</code>-Merge-Strukturen, SELinux/AppArmor-Kontexte und Paket-Verzeichnisse zwischen Debian-, RHEL-, Arch- und eigenständigen Systemen ab.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span>modus: akademisch-technisch · js: off · cookies: none</span>
+      <span><a href="/">startseite (/)</a> · <a href="/impressum">impressum</a></span>
+    </footer>
+  </article>
+</body>
+</html>
