@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>~/l4x9k1/middleware — Nerd-Mod (Firmware, UEFI &amp; Boot-Chain)</title>
+  <style>
+    :root {
+      --bg-outer: #07090d;
+      --glow-a: rgba(227, 179, 65, 0.07);
+      --glow-b: rgba(121, 192, 255, 0.08);
+      --win-bg: rgba(13, 17, 23, 0.90);
+      --win-header: rgba(20, 26, 34, 0.95);
+      --win-border: rgba(139, 148, 158, 0.24);
+      --fg: #d9e2ec;
+      --muted: #8b98a6;
+      --green: #56d364;
+      --blue: #79c0ff;
+      --amber: #e3b341;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 2.5rem 1.25rem;
+      background-color: var(--bg-outer);
+      background-image:
+        radial-gradient(circle at 15% 10%, var(--glow-a), transparent 40%),
+        radial-gradient(circle at 85% 90%, var(--glow-b), transparent 42%);
+      color: var(--fg);
+      font-family: ui-monospace, "Cascadia Code", "JetBrains Mono", "Liberation Mono", Menlo, Monaco, Consolas, monospace;
+      font-size: 0.9rem;
+      line-height: 1.62;
+    }
+
+    .terminal-window {
+      max-width: 980px;
+      margin: 0 auto;
+      background: var(--win-bg);
+      border: 1px solid var(--win-border);
+      border-radius: 12px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.62);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      overflow: hidden;
+    }
+
+    .titlebar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      padding: 0.72rem 1.1rem;
+      background: var(--win-header);
+      border-bottom: 1px solid var(--win-border);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .title-left {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .window-dots { display: flex; gap: 0.45rem; }
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(139, 148, 158, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .dot.active { background: rgba(227, 179, 65, 0.65); }
+
+    .top-home { color: var(--blue); text-decoration: none; font-size: 0.76rem; }
+    .top-home:hover { text-decoration: underline; }
+
+    .mode-switch {
+      display: inline-flex;
+      border: 1px solid var(--win-border);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .mode-switch a {
+      padding: 0.24rem 0.65rem;
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 0.74rem;
+    }
+
+    .mode-switch a.active {
+      background: rgba(121, 192, 255, 0.16);
+      color: var(--blue);
+      font-weight: 600;
+    }
+
+    .mode-switch a:hover { color: var(--fg); }
+
+    .screen { padding: 1.85rem 1.8rem 1.55rem; }
+
+    .cmd { margin: 1.4rem 0 0.75rem; font-size: 0.9rem; word-break: break-word; }
+    .cmd:first-child { margin-top: 0; }
+    .cmd .user { color: var(--green); }
+    .cmd .sep { color: var(--muted); }
+    .cmd .dir { color: var(--blue); }
+
+    .lead {
+      margin: 0 0 1.2rem;
+      padding-left: 0.95rem;
+      border-left: 2px solid rgba(227, 179, 65, 0.5);
+      color: var(--muted);
+      font-size: 0.84rem;
+      max-width: 78ch;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 0.9rem;
+      margin: 0.75rem 0 1.25rem;
+    }
+
+    .panel {
+      padding: 0.95rem 1.05rem;
+      background: rgba(9, 12, 16, 0.62);
+      border: 1px solid var(--win-border);
+      border-radius: 8px;
+    }
+
+    .panel-tag {
+      display: inline-block;
+      margin-bottom: 0.35rem;
+      font-size: 0.72rem;
+      color: var(--amber);
+    }
+
+    .panel h2 {
+      margin: 0 0 0.42rem;
+      font-size: 0.84rem;
+      color: var(--blue);
+    }
+
+    .panel p {
+      margin: 0;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .panel code { color: var(--fg); }
+
+    .doors {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin: 0.9rem 0 0.25rem;
+    }
+
+    .doors a {
+      padding: 0.5rem 0.78rem;
+      border: 1px solid var(--win-border);
+      border-radius: 6px;
+      text-decoration: none;
+      color: var(--blue);
+      font-size: 0.82rem;
+    }
+
+    .doors a:hover {
+      border-color: var(--blue);
+      background: rgba(121, 192, 255, 0.10);
+    }
+
+    footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      padding: 0.85rem 1.8rem;
+      border-top: 1px solid var(--win-border);
+      background: rgba(9, 12, 16, 0.42);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    footer a { color: var(--blue); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+
+    @media (max-width: 600px) {
+      body { padding: 1.25rem 0.75rem; }
+      .screen { padding: 1.35rem 1.15rem; }
+      footer { padding: 0.8rem 1.15rem; }
+    }
+  </style>
+</head>
+<body>
+  <article class="terminal-window">
+    <header class="titlebar">
+      <div class="title-left">
+        <div class="window-dots" aria-hidden="true">
+          <span class="dot"></span>
+          <span class="dot active"></span>
+          <span class="dot"></span>
+        </div>
+        <span>l4x9k1 — /middleware/nerd.html</span>
+        <a class="top-home" href="/">← start (/)</a>
+      </div>
+      <nav class="mode-switch" aria-label="Modus wählen">
+        <a href="/middleware/">USER-MOD</a>
+        <a class="active" href="/middleware/nerd.html" aria-current="page">NERD-MOD</a>
+      </nav>
+    </header>
+
+    <main class="screen">
+      <p class="cmd">
+        <span class="user">sys@l4x9k1</span><span class="sep">:</span><span class="dir">/middleware</span><span class="sep">$</span> cat ./firmware-handoff.spec
+      </p>
+
+      <p class="lead">
+        Zwischen Reset-Vektor und Ring-0-Entry des Linux-Kernels übernimmt die Plattform-Firmware (Legacy BIOS / UEFI / Coreboot) die Hardware-Initialisierung, Bus-Enumeration und das Laden der Boot-Kette.
+      </p>
+
+      <section class="grid-2" aria-label="Firmware- und Boot-Phasen">
+        <div class="panel">
+          <span class="panel-tag">[RESET-VEKTOR · POST · DRAM-INIT]</span>
+          <h2>01 / Frühe Initialisierung</h2>
+          <p>Nach Power-On startet die CPU am Reset-Vektor in SPI-Flash/ROM. Firmware initialisiert DRAM-Controller, führt den POST aus, enumeriert PCIe/USB-Topologien und baut Tabellen wie <code>ACPI</code> und <code>SMBIOS</code> auf.</p>
+        </div>
+        <div class="panel">
+          <span class="panel-tag">[MBR / GPT · ESP · SECURE BOOT]</span>
+          <h2>02 / Legacy BIOS vs. UEFI</h2>
+          <p>Legacy BIOS lädt den 512-Byte-<code>MBR</code> im 16-Bit-Real-Mode. UEFI liest <code>GPT</code> und startet signierbare PE/COFF-Binaries direkt aus der FAT32-<code>ESP</code> (EFI System Partition), optional abgesichert via Secure Boot.</p>
+        </div>
+        <div class="panel">
+          <span class="panel-tag">[GRUB · SYSTEMD-BOOT · EFI-STUB]</span>
+          <h2>03 / Bootloader &amp; initramfs</h2>
+          <p>Der Bootloader (oder direkt der Kernel-EFI-Stub / UKI) lädt <code>vmlinuz</code> samt <code>initramfs</code> in den Arbeitsspeicher und übergibt die Kernel-Commandline (z. B. <code>root=</code>, <code>quiet</code>).</p>
+        </div>
+        <div class="panel">
+          <span class="panel-tag">[EXITBOOTSERVICES · PID 1]</span>
+          <h2>04 / Übergabe an den Kernel</h2>
+          <p>Mit <code>ExitBootServices()</code> gibt UEFI die Hardware-Hoheit endgültig ab. Der Kernel entpackt sich, übernimmt Speicher und Interrupts, mountet über <code>initramfs</code> das echte Root-FS und startet <code>PID 1</code>.</p>
+        </div>
+      </section>
+
+      <nav class="doors" aria-label="Weiterführende Räume">
+        <a href="/hardware/nerd.html">← /hardware/nerd.html</a>
+        <a href="/kernel/nerd.html">/kernel/nerd.html</a>
+        <a href="/fs/nerd.html">/fs/nerd.html</a>
+      </nav>
+    </main>
+
+    <footer>
+      <span>modus: akademisch-technisch · js: off · cookies: none</span>
+      <span><a href="/">startseite (/)</a> · <a href="/impressum">impressum</a></span>
+    </footer>
+  </article>
+</body>
+</html>
