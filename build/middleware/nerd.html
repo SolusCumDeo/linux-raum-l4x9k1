@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>~/l4x9k1/middleware — Nerd-Mod (Firmware, UEFI &amp; Boot-Chain)</title>
+  <style>
+    :root {
+      --bg-outer: #07090d;
+      --glow-a: rgba(227, 179, 65, 0.08);
+      --glow-b: rgba(121, 192, 255, 0.08);
+      --win-bg: rgba(13, 17, 23, 0.90);
+      --win-header: rgba(20, 26, 34, 0.95);
+      --win-border: rgba(139, 148, 158, 0.24);
+      --fg: #d9e2ec;
+      --muted: #8b98a6;
+      --green: #56d364;
+      --blue: #79c0ff;
+      --amber: #e3b341;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 2.5rem 1.25rem;
+      background-color: var(--bg-outer);
+      background-image:
+        radial-gradient(circle at 15% 10%, var(--glow-a), transparent 40%),
+        radial-gradient(circle at 85% 90%, var(--glow-b), transparent 42%);
+      color: var(--fg);
+      font-family: ui-monospace, "Cascadia Code", "JetBrains Mono", "Liberation Mono", Menlo, Monaco, Consolas, monospace;
+      font-size: 0.9rem;
+      line-height: 1.62;
+    }
+
+    .terminal-window {
+      max-width: 980px;
+      margin: 0 auto;
+      background: var(--win-bg);
+      border: 1px solid var(--win-border);
+      border-radius: 12px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.62);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      overflow: hidden;
+    }
+
+    .titlebar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      padding: 0.72rem 1.1rem;
+      background: var(--win-header);
+      border-bottom: 1px solid var(--win-border);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .title-left {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .window-dots { display: flex; gap: 0.45rem; }
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(139, 148, 158, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .dot.active { background: rgba(227, 179, 65, 0.65); }
+
+    .top-home { color: var(--blue); text-decoration: none; font-size: 0.76rem; }
+    .top-home:hover { text-decoration: underline; }
+
+    .mode-switch {
+      display: inline-flex;
+      border: 1px solid var(--win-border);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .mode-switch a {
+      padding: 0.24rem 0.65rem;
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 0.74rem;
+    }
+
+    .mode-switch a.active {
+      background: rgba(121, 192, 255, 0.16);
+      color: var(--blue);
+      font-weight: 600;
+    }
+
+    .mode-switch a:hover { color: var(--fg); }
+
+    .screen { padding: 1.85rem 1.8rem 1.55rem; }
+
+    .cmd { margin: 1.4rem 0 0.75rem; font-size: 0.9rem; word-break: break-word; }
+    .cmd:first-child { margin-top: 0; }
+    .cmd .user { color: var(--green); }
+    .cmd .sep { color: var(--muted); }
+    .cmd .dir { color: var(--blue); }
+
+    .lead {
+      margin: 0 0 1.2rem;
+      padding-left: 0.95rem;
+      border-left: 2px solid rgba(227, 179, 65, 0.5);
+      color: var(--muted);
+      font-size: 0.84rem;
+      max-width: 78ch;
+    }
+
+    .schema-diagram {
+      margin: 0.65rem 0 1.35rem;
+      padding: 1rem 1.1rem;
+      background: rgba(9, 12, 16, 0.72);
+      border: 1px solid var(--win-border);
+      border-radius: 8px;
+      color: var(--fg);
+      font-size: 0.78rem;
+      line-height: 1.5;
+      overflow-x: auto;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 0.9rem;
+      margin: 0.75rem 0 1.25rem;
+    }
+
+    .panel {
+      padding: 0.95rem 1.05rem;
+      background: rgba(9, 12, 16, 0.62);
+      border: 1px solid var(--win-border);
+      border-radius: 8px;
+    }
+
+    .panel-tag {
+      display: inline-block;
+      margin-bottom: 0.35rem;
+      font-size: 0.72rem;
+      color: var(--amber);
+    }
+
+    .panel h2 {
+      margin: 0 0 0.42rem;
+      font-size: 0.84rem;
+      color: var(--blue);
+    }
+
+    .panel p {
+      margin: 0;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .panel code { color: var(--fg); }
+
+    .ref-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.75rem 0 1.25rem;
+      font-size: 0.8rem;
+    }
+
+    .ref-table th,
+    .ref-table td {
+      padding: 0.62rem 0.75rem;
+      border: 1px solid var(--win-border);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .ref-table th {
+      background: rgba(24, 31, 39, 0.85);
+      color: var(--green);
+      font-weight: 600;
+    }
+
+    .ref-table td { color: var(--muted); }
+    .ref-table code { color: var(--fg); }
+    .ref-table a { color: var(--blue); text-decoration: none; }
+    .ref-table a:hover { text-decoration: underline; }
+
+    .doors {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin: 0.9rem 0 0.25rem;
+    }
+
+    .doors a {
+      padding: 0.5rem 0.78rem;
+      border: 1px solid var(--win-border);
+      border-radius: 6px;
+      text-decoration: none;
+      color: var(--blue);
+      font-size: 0.82rem;
+    }
+
+    .doors a:hover {
+      border-color: var(--blue);
+      background: rgba(121, 192, 255, 0.10);
+    }
+
+    footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      padding: 0.85rem 1.8rem;
+      border-top: 1px solid var(--win-border);
+      background: rgba(9, 12, 16, 0.42);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    footer a { color: var(--blue); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+
+    @media (max-width: 600px) {
+      body { padding: 1.25rem 0.75rem; }
+      .screen { padding: 1.35rem 1.15rem; }
+      footer { padding: 0.8rem 1.15rem; }
+    }
+  </style>
+</head>
+<body>
+  <article class="terminal-window">
+    <header class="titlebar">
+      <div class="title-left">
+        <div class="window-dots" aria-hidden="true">
+          <span class="dot"></span>
+          <span class="dot active"></span>
+          <span class="dot"></span>
+        </div>
+        <span>l4x9k1 — /middleware/nerd.html</span>
+        <a class="top-home" href="/">← start (/)</a>
+      </div>
+      <nav class="mode-switch" aria-label="Modus wählen">
+        <a href="/middleware/">USER-MOD</a>
+        <a class="active" href="/middleware/nerd.html" aria-current="page">NERD-MOD</a>
+      </nav>
+    </header>
+
+    <main class="screen">
+      <p class="cmd">
+        <span class="user">sys@l4x9k1</span><span class="sep">:</span><span class="dir">/middleware</span><span class="sep">$</span> cat ./boot-chain.txt
+      </p>
+
+      <pre class="schema-diagram" aria-label="Boot-Kette von Reset-Vektor bis PID 1">
+[RESET-VEKTOR / SPI-FLASH]
+        |
+   (SEC / PEI · DRAM-Init · POST)
+        v
+[UEFI / BIOS / COREBOOT]  --->  ACPI / SMBIOS / PCIe-Enumeration
+        |
+   (ESP · GPT · Secure Boot / TPM-PCR)
+        v
+[BOOTLOADER / UKI / EFI-STUB]  -- vmlinuz + initramfs -->  ExitBootServices()
+                                                                    |
+                                                                    v
+                                                       [KERNEL (RING 0) -> PID 1]
+      </pre>
+
+      <p class="cmd">
+        <span class="user">sys@l4x9k1</span><span class="sep">:</span><span class="dir">/middleware</span><span class="sep">$</span> cat ./firmware-handoff.spec
+      </p>
+
+      <p class="lead">
+        Zwischen Reset-Vektor und Ring-0-Entry des Linux-Kernels bildet die Plattform-Firmware die definierte Übergabeschicht: Sie bringt DRAM und Busse in einen deterministischen Zustand, erzeugt Systemtabellen und lädt die nächste Stufe in den Speicher.
+      </p>
+
+      <section class="grid-2" aria-label="Firmware- und Boot-Phasen">
+        <div class="panel">
+          <span class="panel-tag">[RESET-VEKTOR · SEC/PEI · POST]</span>
+          <h2>01 / Frühe Hardware-Initialisierung</h2>
+          <p>Nach Power-On startet die CPU am Reset-Vektor in nichtflüchtigem SPI-Flash/ROM. Frühe Phasen initialisieren Cache-as-RAM, Memory-Controller (DRAM-Training) und führen den POST aus, bevor voller System-RAM nutzbar ist.</p>
+        </div>
+        <div class="panel">
+          <span class="panel-tag">[DXE · ACPI · SMBIOS · PCIe]</span>
+          <h2>02 / Bus-Enumeration &amp; Tabellen</h2>
+          <p>Die Firmware enumeriert PCIe/USB-Topologien, weist Ressourcen zu und stellt standardisierte Tabellen bereit (<code>ACPI</code> für Power-Management und Gerätebeschreibung, <code>SMBIOS</code> für Inventardaten), die der Kernel beim Start einliest.</p>
+        </div>
+        <div class="panel">
+          <span class="panel-tag">[MBR / GPT · ESP · SECURE BOOT]</span>
+          <h2>03 / Legacy BIOS vs. UEFI &amp; Vertrauen</h2>
+          <p>Legacy BIOS startet im 16-Bit-Real-Mode über den 512-Byte-<code>MBR</code>. UEFI liest <code>GPT</code> und führt PE/COFF-Images aus der FAT32-<code>ESP</code> aus. <code>Secure Boot</code> verifiziert Signaturen gegen PK/KEK/db; <code>TPM 2.0</code> misst die Kette in PCRs.</p>
+        </div>
+        <div class="panel">
+          <span class="panel-tag">[GRUB · SYSTEMD-BOOT · UKI · EXITBOOTSERVICES]</span>
+          <h2>04 / Bootloader, initramfs &amp; Übergabe</h2>
+          <p><code>GRUB</code>, <code>systemd-boot</code> oder ein direktes UKI laden <code>vmlinuz</code> und <code>initramfs</code> samt Kernel-Commandline. Nach <code>ExitBootServices()</code> verliert die Firmware die Kontrolle; der Kernel übernimmt MMU, IRQs und mountet über <code>initramfs</code> das echte Root-FS.</p>
+        </div>
+      </section>
+
+      <p class="cmd">
+        <span class="user">sys@l4x9k1</span><span class="sep">:</span><span class="dir">/middleware</span><span class="sep">$</span> cat ./interfaces.map
+      </p>
+
+      <table class="ref-table" aria-label="Schnittstellen und Standards der Firmware-Schicht">
+        <thead>
+          <tr>
+            <th>Schicht / Thema</th>
+            <th>Standard / Mechanismus</th>
+            <th>Anschluss im Projekt</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Firmware-ABIs</td>
+            <td>UEFI Specification, ACPI, SMBIOS, Coreboot / OpenSIL</td>
+            <td><a href="/hardware/nerd.html">/hardware/nerd.html</a> → <code>/middleware/</code></td>
+          </tr>
+          <tr>
+            <td>Partition &amp; Start</td>
+            <td>GPT, FAT32 ESP, <code>efivars</code> (<code>/sys/firmware/efi/</code>)</td>
+            <td><code>/middleware/</code> → <a href="/kernel/nerd.html">/kernel/nerd.html</a></td>
+          </tr>
+          <tr>
+            <td>Messung &amp; Signatur</td>
+            <td>UEFI Secure Boot (MOK/shim), TPM 2.0 PCR-Eventlog</td>
+            <td>Übergabe an Kernel &amp; Distro-Boot</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <nav class="doors" aria-label="Weiterführende Räume">
+        <a href="/hardware/nerd.html">← /hardware/nerd.html</a>
+        <a href="/kernel/nerd.html">/kernel/nerd.html</a>
+        <a href="/fs/nerd.html">/fs/nerd.html</a>
+      </nav>
+    </main>
+
+    <footer>
+      <span>modus: akademisch-technisch · js: off · cookies: none</span>
+      <span><a href="/">startseite (/)</a> · <a href="/impressum">impressum</a></span>
+    </footer>
+  </article>
+</body>
+</html>
