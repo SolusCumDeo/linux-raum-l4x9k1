@@ -4,19 +4,19 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <title>~/l4x9k1/middleware — Nerd-Mod (Firmware, UEFI &amp; Boot-Chain)</title>
+  <title>~/l4x9k1/middleware — User-Mod (BIOS / UEFI &amp; ROM)</title>
   <style>
     :root {
-      --bg-outer: #07090d;
-      --glow-a: rgba(227, 179, 65, 0.07);
-      --glow-b: rgba(121, 192, 255, 0.08);
-      --win-bg: rgba(13, 17, 23, 0.90);
-      --win-header: rgba(20, 26, 34, 0.95);
+      --bg-outer: #090c10;
+      --glow-a: rgba(227, 179, 65, 0.08);
+      --glow-b: rgba(88, 166, 255, 0.08);
+      --win-bg: rgba(16, 21, 27, 0.84);
+      --win-header: rgba(24, 31, 39, 0.90);
       --win-border: rgba(139, 148, 158, 0.24);
       --fg: #d9e2ec;
-      --muted: #8b98a6;
-      --green: #56d364;
-      --blue: #79c0ff;
+      --muted: #7f8d9b;
+      --prompt: #56d364;
+      --path: #79c0ff;
       --amber: #e3b341;
     }
 
@@ -30,12 +30,12 @@
       padding: 2.5rem 1.25rem;
       background-color: var(--bg-outer);
       background-image:
-        radial-gradient(circle at 15% 10%, var(--glow-a), transparent 40%),
-        radial-gradient(circle at 85% 90%, var(--glow-b), transparent 42%);
+        radial-gradient(circle at 18% 12%, var(--glow-a), transparent 40%),
+        radial-gradient(circle at 82% 88%, var(--glow-b), transparent 42%);
       color: var(--fg);
       font-family: ui-monospace, "Cascadia Code", "JetBrains Mono", "Liberation Mono", Menlo, Monaco, Consolas, monospace;
-      font-size: 0.9rem;
-      line-height: 1.62;
+      font-size: 0.92rem;
+      line-height: 1.65;
     }
 
     .terminal-window {
@@ -44,7 +44,7 @@
       background: var(--win-bg);
       border: 1px solid var(--win-border);
       border-radius: 12px;
-      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.62);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       overflow: hidden;
@@ -78,9 +78,9 @@
       background: rgba(139, 148, 158, 0.35);
       border: 1px solid rgba(255, 255, 255, 0.08);
     }
-    .dot.active { background: rgba(227, 179, 65, 0.65); }
+    .dot.active { background: rgba(86, 211, 100, 0.55); }
 
-    .top-home { color: var(--blue); text-decoration: none; font-size: 0.76rem; }
+    .top-home { color: var(--path); text-decoration: none; }
     .top-home:hover { text-decoration: underline; }
 
     .mode-switch {
@@ -91,91 +91,165 @@
     }
 
     .mode-switch a {
-      padding: 0.24rem 0.65rem;
+      padding: 0.24rem 0.6rem;
       text-decoration: none;
       color: var(--muted);
       font-size: 0.74rem;
     }
 
     .mode-switch a.active {
-      background: rgba(121, 192, 255, 0.16);
-      color: var(--blue);
+      background: rgba(86, 211, 100, 0.16);
+      color: var(--prompt);
       font-weight: 600;
     }
 
     .mode-switch a:hover { color: var(--fg); }
 
-    .screen { padding: 1.85rem 1.8rem 1.55rem; }
+    .screen { padding: 2rem 1.85rem 1.65rem; }
 
-    .cmd { margin: 1.4rem 0 0.75rem; font-size: 0.9rem; word-break: break-word; }
-    .cmd:first-child { margin-top: 0; }
-    .cmd .user { color: var(--green); }
+    .cmd {
+      margin: 0 0 1rem;
+      font-size: 0.9rem;
+      word-break: break-word;
+    }
+
+    .cmd .user { color: var(--prompt); }
     .cmd .sep { color: var(--muted); }
-    .cmd .dir { color: var(--blue); }
+    .cmd .dir { color: var(--path); }
 
-    .lead {
-      margin: 0 0 1.2rem;
-      padding-left: 0.95rem;
-      border-left: 2px solid rgba(227, 179, 65, 0.5);
+    .cursor {
+      display: inline-block;
+      width: 0.52em;
+      height: 1.05em;
+      vertical-align: text-bottom;
+      margin-left: 0.25rem;
+      background: var(--amber);
+      animation: blink 1.15s steps(1, end) infinite;
+    }
+
+    @keyframes blink {
+      0%, 50% { opacity: 1; }
+      50.01%, 100% { opacity: 0; }
+    }
+
+    .intro {
+      margin: 0 0 1.55rem;
+      padding-left: 1rem;
+      border-left: 2px solid rgba(227, 179, 65, 0.55);
       color: var(--muted);
-      font-size: 0.84rem;
-      max-width: 78ch;
+      max-width: 76ch;
     }
 
-    .grid-2 {
+    .steps-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-      gap: 0.9rem;
-      margin: 0.75rem 0 1.25rem;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.85rem;
+      margin: 0 0 1.6rem;
     }
 
-    .panel {
+    .step-card {
       padding: 0.95rem 1.05rem;
-      background: rgba(9, 12, 16, 0.62);
+      background: rgba(9, 12, 16, 0.56);
       border: 1px solid var(--win-border);
+      border-top: 2px solid var(--amber);
       border-radius: 8px;
     }
 
-    .panel-tag {
-      display: inline-block;
-      margin-bottom: 0.35rem;
-      font-size: 0.72rem;
+    .step-tag {
+      display: block;
+      font-size: 0.7rem;
       color: var(--amber);
+      margin-bottom: 0.25rem;
     }
 
-    .panel h2 {
-      margin: 0 0 0.42rem;
-      font-size: 0.84rem;
-      color: var(--blue);
+    .step-card h2 {
+      margin: 0 0 0.35rem;
+      font-size: 0.86rem;
+      color: var(--fg);
     }
 
-    .panel p {
+    .step-card p {
       margin: 0;
       font-size: 0.8rem;
       color: var(--muted);
     }
 
-    .panel code { color: var(--fg); }
+    details {
+      margin: 0.75rem 0;
+      border: 1px solid var(--win-border);
+      border-radius: 8px;
+      background: rgba(9, 12, 16, 0.42);
+      overflow: hidden;
+    }
 
-    .doors {
+    summary {
+      padding: 0.72rem 1rem;
+      cursor: pointer;
+      font-size: 0.85rem;
+      color: var(--fg);
+      list-style: none;
+    }
+
+    summary::-webkit-details-marker { display: none; }
+    summary::before { content: "▸ "; color: var(--amber); }
+    details[open] summary::before { content: "▾ "; }
+
+    .details-body {
+      padding: 0.75rem 1rem 0.95rem 1.75rem;
+      font-size: 0.83rem;
+      color: var(--muted);
+      border-top: 1px solid rgba(139, 148, 158, 0.16);
+    }
+
+    .next-console {
+      margin: 1.4rem 0 0.4rem;
+      padding: 1rem 1.15rem;
+      background: rgba(9, 12, 16, 0.55);
+      border: 1px solid rgba(227, 179, 65, 0.32);
+      border-radius: 8px;
+    }
+
+    .console-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .console-actions {
       display: flex;
       flex-wrap: wrap;
       gap: 0.6rem;
-      margin: 0.9rem 0 0.25rem;
     }
 
-    .doors a {
-      padding: 0.5rem 0.78rem;
+    .nav-btn {
+      display: inline-block;
+      padding: 0.35rem 0.75rem;
       border: 1px solid var(--win-border);
       border-radius: 6px;
+      background: rgba(22, 29, 37, 0.6);
+      color: var(--path);
       text-decoration: none;
-      color: var(--blue);
-      font-size: 0.82rem;
+      font-size: 0.8rem;
+      transition: background 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
     }
 
-    .doors a:hover {
-      border-color: var(--blue);
-      background: rgba(121, 192, 255, 0.10);
+    .nav-btn:hover {
+      border-color: var(--path);
+      background: rgba(121, 192, 255, 0.12);
+      transform: translateY(-1px);
+    }
+
+    .nav-btn.primary {
+      border-color: rgba(86, 211, 100, 0.55);
+      background: rgba(86, 211, 100, 0.10);
+      color: var(--prompt);
+    }
+
+    .nav-btn.primary:hover {
+      background: rgba(86, 211, 100, 0.20);
+      border-color: var(--prompt);
     }
 
     footer {
@@ -184,14 +258,14 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 0.75rem;
-      padding: 0.85rem 1.8rem;
+      padding: 0.85rem 1.85rem;
       border-top: 1px solid var(--win-border);
-      background: rgba(9, 12, 16, 0.42);
+      background: rgba(9, 12, 16, 0.38);
       font-size: 0.78rem;
       color: var(--muted);
     }
 
-    footer a { color: var(--blue); text-decoration: none; }
+    footer a { color: var(--path); text-decoration: none; }
     footer a:hover { text-decoration: underline; }
 
     @media (max-width: 600px) {
@@ -206,60 +280,68 @@
     <header class="titlebar">
       <div class="title-left">
         <div class="window-dots" aria-hidden="true">
-          <span class="dot"></span>
           <span class="dot active"></span>
           <span class="dot"></span>
+          <span class="dot"></span>
         </div>
-        <span>l4x9k1 — /middleware/nerd.html</span>
+        <span>l4x9k1 — /middleware/</span>
         <a class="top-home" href="/">← start (/)</a>
       </div>
       <nav class="mode-switch" aria-label="Modus wählen">
-        <a href="/middleware/">USER-MOD</a>
-        <a class="active" href="/middleware/nerd.html" aria-current="page">NERD-MOD</a>
+        <a class="active" href="/middleware/" aria-current="page">USER-MOD</a>
+        <a href="/middleware/nerd.html">NERD-MOD</a>
       </nav>
     </header>
 
     <main class="screen">
       <p class="cmd">
-        <span class="user">sys@l4x9k1</span><span class="sep">:</span><span class="dir">/middleware</span><span class="sep">$</span> cat ./firmware-handoff.spec
+        <span class="user">entdecker@l4x9k1</span><span class="sep">:</span><span class="dir">/middleware</span><span class="sep">$</span> ./wake-up-bridge<span class="cursor" aria-hidden="true"></span>
       </p>
 
-      <p class="lead">
-        Zwischen Reset-Vektor und Ring-0-Entry des Linux-Kernels übernimmt die Plattform-Firmware (Legacy BIOS / UEFI / Coreboot) die Hardware-Initialisierung, Bus-Enumeration und das Laden der Boot-Kette.
+      <p class="intro">
+        Wenn du auf den Einschaltknopf drückst, läuft noch kein Linux. Erst springt ein kleines Programm an, das fest auf der Platine wohnt. Es ist die <strong>Start-Brücke</strong> zwischen stummem Metall und lebendiger Software.
       </p>
 
-      <section class="grid-2" aria-label="Firmware- und Boot-Phasen">
-        <div class="panel">
-          <span class="panel-tag">[RESET-VEKTOR · POST · DRAM-INIT]</span>
-          <h2>01 / Frühe Initialisierung</h2>
-          <p>Nach Power-On startet die CPU am Reset-Vektor in SPI-Flash/ROM. Firmware initialisiert DRAM-Controller, führt den POST aus, enumeriert PCIe/USB-Topologien und baut Tabellen wie <code>ACPI</code> und <code>SMBIOS</code> auf.</p>
+      <section class="steps-grid" aria-label="Drei Schritte der Start-Brücke">
+        <div class="step-card">
+          <span class="step-tag">01 · AUFWACHEN</span>
+          <h2>Erster Funke (ROM)</h2>
+          <p>Direkt nach dem Stromstoß liest die CPU die ersten Befehle aus einem festen Chip auf dem Motherboard – noch vor jeder Festplatte.</p>
         </div>
-        <div class="panel">
-          <span class="panel-tag">[MBR / GPT · ESP · SECURE BOOT]</span>
-          <h2>02 / Legacy BIOS vs. UEFI</h2>
-          <p>Legacy BIOS lädt den 512-Byte-<code>MBR</code> im 16-Bit-Real-Mode. UEFI liest <code>GPT</code> und startet signierbare PE/COFF-Binaries direkt aus der FAT32-<code>ESP</code> (EFI System Partition), optional abgesichert via Secure Boot.</p>
+        <div class="step-card">
+          <span class="step-tag">02 · CHECK</span>
+          <h2>Ist alles da?</h2>
+          <p>Die Brücke prüft kurz Arbeitsspeicher, Bildschirm und Laufwerke. Deshalb hörst du manchmal einen Piepton oder siehst das Hersteller-Logo.</p>
         </div>
-        <div class="panel">
-          <span class="panel-tag">[GRUB · SYSTEMD-BOOT · EFI-STUB]</span>
-          <h2>03 / Bootloader &amp; initramfs</h2>
-          <p>Der Bootloader (oder direkt der Kernel-EFI-Stub / UKI) lädt <code>vmlinuz</code> samt <code>initramfs</code> in den Arbeitsspeicher und übergibt die Kernel-Commandline (z. B. <code>root=</code>, <code>quiet</code>).</p>
-        </div>
-        <div class="panel">
-          <span class="panel-tag">[EXITBOOTSERVICES · PID 1]</span>
-          <h2>04 / Übergabe an den Kernel</h2>
-          <p>Mit <code>ExitBootServices()</code> gibt UEFI die Hardware-Hoheit endgültig ab. Der Kernel entpackt sich, übernimmt Speicher und Interrupts, mountet über <code>initramfs</code> das echte Root-FS und startet <code>PID 1</code>.</p>
+        <div class="step-card">
+          <span class="step-tag">03 · STAFFELSTAB</span>
+          <h2>Starthelfer rufen</h2>
+          <p>Danach sucht sie nach einem Startprogramm auf deiner SSD. Dieses lädt schließlich den eigentlichen Linux-Kernel in den Speicher.</p>
         </div>
       </section>
 
-      <nav class="doors" aria-label="Weiterführende Räume">
-        <a href="/hardware/nerd.html">← /hardware/nerd.html</a>
-        <a href="/kernel/nerd.html">/kernel/nerd.html</a>
-        <a href="/fs/nerd.html">/fs/nerd.html</a>
-      </nav>
+      <details>
+        <summary>cat ./bios-vs-uefi.txt — Was ist der Unterschied zwischen BIOS und UEFI?</summary>
+        <div class="details-body">
+          <strong>BIOS</strong> ist der klassische, schlichte Weg älterer Rechner (oft blaues Textmenü). <strong>UEFI</strong> ist der moderne Nachfolger: Es kann größere Festplatten starten, arbeitet auf Wunsch mit Mauszeiger und kann das Betriebssystem sicherer prüfen (Secure Boot).
+        </div>
+      </details>
+
+      <section class="next-console" aria-label="Navigation">
+        <div class="console-row">
+          <p class="cmd" style="margin: 0;">
+            <span class="user">entdecker@l4x9k1</span><span class="sep">:</span><span class="dir">/middleware</span><span class="sep">$</span> cd /kernel/
+          </p>
+          <div class="console-actions">
+            <a class="nav-btn" href="/hardware/">← Zurück zu /hardware/</a>
+            <a class="nav-btn primary" href="/kernel/">→ Weiter zum Motor (/kernel/)</a>
+          </div>
+        </div>
+      </section>
     </main>
 
     <footer>
-      <span>modus: akademisch-technisch · js: off · cookies: none</span>
+      <span>status: ok · modus: leicht · js: off · cookies: none</span>
       <span><a href="/">startseite (/)</a> · <a href="/impressum">impressum</a></span>
     </footer>
   </article>
