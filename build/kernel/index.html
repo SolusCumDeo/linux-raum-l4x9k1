@@ -4,93 +4,273 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <title>~/l4x9k1/kernel — Linux-Kernel</title>
+  <title>~/l4x9k1/kernel — Schichtenmodell &amp; Kern</title>
   <style>
-
     :root {
-      --bg-outer:#090c10; --glow-a:rgba(63,185,80,.10); --glow-b:rgba(88,166,255,.08);
-      --win-bg:rgba(16,21,27,.84); --win-header:rgba(24,31,39,.90); --win-border:rgba(139,148,158,.24);
-      --fg:#d9e2ec; --muted:#7f8d9b; --prompt:#56d364; --path:#79c0ff; --accent-soft:rgba(121,192,255,.12);
+      --bg-outer: #090c10;
+      --glow-a: rgba(63, 185, 80, 0.10);
+      --glow-b: rgba(88, 166, 255, 0.08);
+      --win-bg: rgba(16, 21, 27, 0.84);
+      --win-header: rgba(24, 31, 39, 0.90);
+      --win-border: rgba(139, 148, 158, 0.24);
+      --fg: #d9e2ec;
+      --muted: #7f8d9b;
+      --prompt: #56d364;
+      --path: #79c0ff;
+      --layer-0: rgba(24, 44, 36, 0.92);
+      --layer-0-border: rgba(86, 211, 100, 0.55);
+      --layer-1: rgba(22, 34, 48, 0.92);
+      --layer-1-border: rgba(121, 192, 255, 0.48);
+      --layer-2: rgba(15, 20, 26, 0.92);
+      --layer-2-border: rgba(139, 148, 158, 0.36);
     }
-    * { box-sizing:border-box; }
-    body {
-      margin:0; min-height:100vh; padding:2.5rem 1.25rem; background-color:var(--bg-outer);
-      background-image:radial-gradient(circle at 18% 12%,var(--glow-a),transparent 40%),radial-gradient(circle at 82% 88%,var(--glow-b),transparent 42%);
-      color:var(--fg); font-family:ui-monospace,"Cascadia Code","JetBrains Mono","Liberation Mono",Menlo,Monaco,Consolas,monospace;
-      font-size:.92rem; line-height:1.65;
-    }
-    .terminal-window { max-width:860px; margin:0 auto; background:var(--win-bg); border:1px solid var(--win-border); border-radius:12px; box-shadow:0 24px 64px rgba(0,0,0,.55); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); overflow:hidden; }
-    .titlebar { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:.72rem 1.1rem; background:var(--win-header); border-bottom:1px solid var(--win-border); font-size:.78rem; color:var(--muted); }
-    .window-dots { display:flex; gap:.45rem; }
-    .dot { width:10px; height:10px; border-radius:50%; background:rgba(139,148,158,.35); border:1px solid rgba(255,255,255,.08); }
-    .dot.active { background:rgba(86,211,100,.55); }
-    .screen { padding:2rem 1.85rem 1.65rem; }
-    .cmd { margin:0 0 1.1rem; font-size:.9rem; word-break:break-word; }
-    .cmd .user { color:var(--prompt); } .cmd .sep { color:var(--muted); } .cmd .dir { color:var(--path); }
-    .cursor { display:inline-block; width:.52em; height:1.05em; vertical-align:text-bottom; margin-left:.25rem; background:var(--prompt); animation:blink 1.15s steps(1,end) infinite; }
-    @keyframes blink { 0%,50% {opacity:1} 50.01%,100% {opacity:0} }
-    .intro { margin:0 0 1.6rem; padding-left:1rem; border-left:2px solid rgba(121,192,255,.42); color:var(--muted); max-width:76ch; }
-    h1,h2 { font-weight:600; }
-    h1 { margin:0 0 .75rem; font-size:1.18rem; color:var(--path); }
-    h2 { margin:1.5rem 0 .55rem; font-size:.95rem; color:var(--path); }
-    p { margin:.45rem 0 .9rem; }
-    .panel { margin:1rem 0; padding:1rem 1.15rem; background:rgba(9,12,16,.52); border:1px solid var(--win-border); border-left:2px solid rgba(121,192,255,.45); border-radius:8px; }
-    .panel p:last-child { margin-bottom:0; }
-    .meta { color:var(--muted); font-size:.84rem; }
-    ul { margin:.5rem 0 1rem; padding-left:1.5rem; }
-    li { margin:.28rem 0; }
-    code { color:#b7d7f5; }
-    a { color:var(--path); text-decoration:none; } a:hover { text-decoration:underline; }
-    .command-output { margin:.6rem 0 1.25rem; padding:.9rem 1rem; background:rgba(9,12,16,.48); border:1px solid var(--win-border); border-radius:8px; color:var(--muted); }
-    footer { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.75rem; padding:.85rem 1.85rem; border-top:1px solid var(--win-border); background:rgba(9,12,16,.38); font-size:.78rem; color:var(--muted); }
-    footer a { color:var(--path); }
-    @media(max-width:600px) { body { padding:1.25rem .75rem; } .screen { padding:1.35rem 1.15rem; } footer { padding:.8rem 1.15rem; } .titlebar { flex-wrap:wrap; } }
 
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 2.5rem 1.25rem;
+      background-color: var(--bg-outer);
+      background-image:
+        radial-gradient(circle at 18% 12%, var(--glow-a), transparent 40%),
+        radial-gradient(circle at 82% 88%, var(--glow-b), transparent 42%);
+      color: var(--fg);
+      font-family: ui-monospace, "Cascadia Code", "JetBrains Mono", "Liberation Mono", Menlo, Monaco, Consolas, monospace;
+      font-size: 0.92rem;
+      line-height: 1.65;
+    }
+
+    .terminal-window {
+      max-width: 960px;
+      margin: 0 auto;
+      background: var(--win-bg);
+      border: 1px solid var(--win-border);
+      border-radius: 12px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      overflow: hidden;
+    }
+
+    .titlebar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.72rem 1.1rem;
+      background: var(--win-header);
+      border-bottom: 1px solid var(--win-border);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .window-dots {
+      display: flex;
+      gap: 0.45rem;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(139, 148, 158, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .dot.active { background: rgba(86, 211, 100, 0.55); }
+
+    .screen {
+      padding: 2rem 1.85rem 1.65rem;
+    }
+
+    .cmd {
+      margin: 0 0 1rem;
+      font-size: 0.9rem;
+      word-break: break-word;
+    }
+
+    .cmd .user { color: var(--prompt); }
+    .cmd .sep { color: var(--muted); }
+    .cmd .dir { color: var(--path); }
+
+    .intro {
+      margin: 0 0 1.6rem;
+      padding-left: 1rem;
+      border-left: 2px solid var(--layer-0-border);
+      color: var(--muted);
+      max-width: 74ch;
+    }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      margin: 1rem 0 1.9rem;
+    }
+
+    .layer {
+      padding: 1rem 1.15rem;
+      border-radius: 8px;
+      border: 1px solid var(--win-border);
+    }
+
+    .layer-2 { background: var(--layer-2); border-left: 3px solid var(--layer-2-border); }
+    .layer-1 { background: var(--layer-1); border-left: 3px solid var(--layer-1-border); }
+    .layer-0 { background: var(--layer-0); border-left: 3px solid var(--layer-0-border); }
+
+    .layer-head {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin: 0 0 0.35rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--fg);
+    }
+
+    .layer-tag {
+      font-size: 0.76rem;
+      font-weight: 400;
+      color: var(--muted);
+    }
+
+    .layer p {
+      margin: 0;
+      font-size: 0.83rem;
+      color: var(--muted);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 0.95rem;
+      margin: 1rem 0 1.6rem;
+    }
+
+    .card {
+      padding: 0.95rem 1.05rem;
+      background: rgba(9, 12, 16, 0.45);
+      border: 1px solid var(--win-border);
+      border-radius: 8px;
+    }
+
+    .card h2 {
+      margin: 0 0 0.35rem;
+      font-size: 0.85rem;
+      color: var(--path);
+    }
+
+    .card p {
+      margin: 0;
+      font-size: 0.81rem;
+      color: var(--muted);
+    }
+
+    footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      padding: 0.85rem 1.85rem;
+      border-top: 1px solid var(--win-border);
+      background: rgba(9, 12, 16, 0.38);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    footer a {
+      color: var(--path);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 600px) {
+      body { padding: 1.25rem 0.75rem; }
+      .screen { padding: 1.35rem 1.15rem; }
+      footer { padding: 0.8rem 1.15rem; }
+    }
   </style>
 </head>
 <body>
   <article class="terminal-window">
     <header class="titlebar">
       <div class="window-dots" aria-hidden="true">
-        <span class="dot active"></span><span class="dot"></span><span class="dot"></span>
+        <span class="dot active"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
       </div>
       <span>l4x9k1 — ~/kernel</span>
       <span>utf-8 · no-js</span>
     </header>
+
     <main class="screen">
-      <p class="cmd"><span class="user">raum@l4x9k1</span><span class="sep">:</span><span class="dir">~/kernel</span><span class="sep">$</span> cat ./kernel/README<span class="cursor" aria-hidden="true"></span></p>
-      <h1>Der gemeinsame Kern</h1>
-      <p class="intro">Der Linux-Kernel bildet die technische Grundlage der hier betrachteten Systeme. Distributionen ergänzen ihn um Paketverwaltung, Init-System, Werkzeuge, Standardkonfiguration und einen eigenen Veröffentlichungsprozess.</p>
-      <section class="panel">
-          <h2>Aufgaben des Kernels</h2>
-          <ul>
-            <li>Prozess- und CPU-Verwaltung (Scheduling)</li>
-            <li>Speicherverwaltung und virtueller Adressraum</li>
-            <li>Gerätetreiber sowie Ein- und Ausgabe</li>
-            <li>Netzwerk-Stack und Protokolle</li>
-            <li>VFS und Schnittstellen zu Dateisystemen</li>
-            <li>Sicherheitsmechanismen wie LSM, Namespaces und cgroups</li>
-          </ul>
-        </section>
-      <section class="panel">
-          <h2>Was nicht zum Kernel gehört</h2>
-          <ul>
-            <li>Paketmanager wie apt, dnf oder pacman</li>
-            <li>Init-Systeme wie systemd oder OpenRC</li>
-            <li>Shells, Systemwerkzeuge und Desktop-Umgebungen</li>
-            <li>Das konkrete Distributions-Repository und dessen Release-Modell</li>
-          </ul>
-        </section>
-      <section class="panel">
-          <h2>Orientierung</h2>
-          <ul>
-            <li>Upstream-Entwicklung und Quellcode: kernel.org</li>
-            <li>Distributionen wählen Kernel-Versionen, ergänzen Patches und pflegen eigene Update-Zyklen.</li>
-          </ul>
-        </section>
-      <div class="command-output"><span class="user">raum@l4x9k1</span><span class="sep">:</span><span class="dir">~/kernel</span><span class="sep">$</span> echo "$NOTE"<br>Der Kernel ist ein gemeinsamer Ausgangspunkt, aber keine vollständige Betriebssystemdistribution.</div>
-      <p class="cmd"><span class="user">raum@l4x9k1</span><span class="sep">:</span><span class="dir">~</span><span class="sep">$</span> cd ~</p>
+      <p class="cmd">
+        <span class="user">raum@l4x9k1</span><span class="sep">:</span><span class="dir">~/kernel</span><span class="sep">$</span> cat ./layers.txt
+      </p>
+
+      <p class="intro">
+        Bevor man Distributionen vergleicht, hilft ein klares Schichtenbild von oben nach unten: Was läuft als Anwendung im Userspace, wo binden Treiber die Hardware an – und was bildet den eigentlichen Kern auf <code>kernel.org</code>?
+      </p>
+
+      <section class="stack" aria-label="Schichtenmodell von Userspace bis Kernel">
+        <div class="layer layer-2">
+          <div class="layer-head">
+            <span>Layer 2 · Userspace &amp; Anwendungsschicht</span>
+            <span class="layer-tag">distro-abhängig</span>
+          </div>
+          <p>Shells, GNU-Tools oder BusyBox/musl, Init-System (z. B. systemd, OpenRC), Paketmanager (apt, dnf, pacman), Dienste und Desktop. Hier entstehen die sichtbaren Unterschiede zwischen den Familien.</p>
+        </div>
+
+        <div class="layer layer-1">
+          <div class="layer-head">
+            <span>Layer 1 · Treiber- &amp; Subsystem-Schicht</span>
+            <span class="layer-tag">Kernel-Module (.ko) / ABI</span>
+          </div>
+          <p>PCIe, USB, Blockgeräte/NVMe, Netzwerk-Chips, Grafik (DRM/KMS), VFS sowie die Systemaufruf-Schnittstelle (Syscalls), über die der Userspace mit dem Kern spricht.</p>
+        </div>
+
+        <div class="layer layer-0">
+          <div class="layer-head">
+            <span>Layer 0 · Kernel-Kern (kernel.org)</span>
+            <span class="layer-tag">Hardware-nah · Low</span>
+          </div>
+          <p>Prozess- &amp; Thread-Scheduling, Speicherverwaltung (MM), Interrupt-Handling, Netzwerk-Stack sowie Isolation und Sicherheitsmechanismen (Namespaces, cgroups, Capabilities, LSM).</p>
+        </div>
+      </section>
+
+      <p class="cmd">
+        <span class="user">raum@l4x9k1</span><span class="sep">:</span><span class="dir">~/kernel</span><span class="sep">$</span> ls -1 ./subsystems/
+      </p>
+
+      <section class="grid">
+        <div class="card">
+          <h2>01 / Scheduler &amp; Tasks</h2>
+          <p>Verwaltet Prozesse, Threads, Prioritäten und CPU-Zeit über alle Kerne hinweg.</p>
+        </div>
+        <div class="card">
+          <h2>02 / Speicher (MM)</h2>
+          <p>Virtueller Adressraum, Page Tables, Page Cache, Swap und Trennung zwischen Prozessen.</p>
+        </div>
+        <div class="card">
+          <h2>03 / VFS &amp; Dateisysteme</h2>
+          <p>Einheitliche Schnittstelle für ext4, xfs, btrfs, overlayfs sowie /proc, /sys und tmpfs.</p>
+        </div>
+        <div class="card">
+          <h2>04 / Isolation &amp; Sicherheit</h2>
+          <p>Namespaces, cgroups, Capabilities und LSMs (z. B. AppArmor, SELinux) im Kern.</p>
+        </div>
+      </section>
+
+      <p class="intro" style="margin-bottom: 0;">
+        <strong>Brücke zur Dateisystem-Hierarchie (/):</strong> Pfade wie <code>/proc</code>, <code>/sys</code> und <code>/dev</code> spiegeln Layer 0 und 1 direkt in Dateiform wider – während <code>/etc</code>, <code>/var</code> und <code>/usr</code> Konventionen aus Layer 2 sind.
+      </p>
     </main>
+
     <footer>
       <span>status: ok · js: off · cookies: none</span>
       <span><a href="/">← cd ~</a> · <a href="/impressum">impressum</a></span>
