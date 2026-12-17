@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <title>~/l4x9k1 — Abenteuer im Maschinenraum</title>
+  <title>~/l4x9k1 — User-Mod (Leichte Sprache)</title>
   <style>
     :root {
       --bg-outer: #090c10;
@@ -14,11 +14,10 @@
       --win-header: rgba(24, 31, 39, 0.92);
       --win-border: rgba(139, 148, 158, 0.25);
       --fg: #e6edf3;
-      --muted: #8b949e;
+      --muted: #9aa5b1;
       --green: #56d364;
       --blue: #79c0ff;
       --amber: #f2cc60;
-      --pink: #f28585;
     }
 
     * { box-sizing: border-box; }
@@ -33,8 +32,8 @@
         radial-gradient(circle at 82% 88%, var(--glow-b), transparent 42%);
       color: var(--fg);
       font-family: ui-monospace, "Cascadia Code", "JetBrains Mono", "Liberation Mono", Menlo, Monaco, Consolas, monospace;
-      font-size: 0.92rem;
-      line-height: 1.6;
+      font-size: 0.94rem;
+      line-height: 1.65;
     }
 
     .terminal-window {
@@ -53,6 +52,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.6rem;
       padding: 0.7rem 1.1rem;
       background: var(--win-header);
       border-bottom: 1px solid var(--win-border);
@@ -60,20 +61,35 @@
       color: var(--muted);
     }
 
-    .window-dots { display: flex; gap: 0.45rem; }
-    .dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: rgba(139, 148, 158, 0.35);
+    .mode-switch {
+      display: inline-flex;
+      border: 1px solid var(--win-border);
+      border-radius: 6px;
+      overflow: hidden;
     }
-    .dot.active { background: var(--green); }
+
+    .mode-switch a {
+      padding: 0.25rem 0.6rem;
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 0.75rem;
+    }
+
+    .mode-switch a.active {
+      background: rgba(86, 211, 100, 0.18);
+      color: var(--green);
+      font-weight: 600;
+    }
+
+    .mode-switch a:hover {
+      color: var(--fg);
+    }
 
     .screen { padding: 1.8rem 1.7rem 1.5rem; }
 
     .cmd {
       margin: 0 0 0.85rem;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
     }
     .cmd .user { color: var(--green); }
     .cmd .sep { color: var(--muted); }
@@ -91,15 +107,13 @@
     @keyframes blink { 0%, 50% { opacity: 1; } 50.01%, 100% { opacity: 0; } }
 
     .tagline {
-      margin: 0 0 1.5rem;
-      font-size: 1rem;
+      margin: 0 0 1.4rem;
       color: var(--fg);
     }
 
-    /* Kleines Ingame: Datenreise durch die 3 Schichten */
     .game-box {
-      margin: 0 0 1.9rem;
-      padding: 1.15rem 1.2rem;
+      margin: 0 0 1.8rem;
+      padding: 1.1rem 1.15rem;
       background: rgba(9, 12, 16, 0.68);
       border: 1px solid rgba(242, 204, 96, 0.32);
       border-radius: 10px;
@@ -109,13 +123,12 @@
       margin: 0 0 0.65rem;
       font-size: 0.84rem;
       color: var(--amber);
-      letter-spacing: 0.04em;
     }
 
     .layer-stack {
       display: flex;
       flex-direction: column;
-      gap: 0.55rem;
+      gap: 0.5rem;
     }
 
     details.layer {
@@ -125,18 +138,11 @@
       overflow: hidden;
     }
 
-    details.layer[open] {
-      border-color: var(--blue);
-      box-shadow: 0 0 18px rgba(121, 192, 255, 0.12);
-    }
-
-    details.layer.core[open] {
-      border-color: var(--green);
-      box-shadow: 0 0 18px rgba(86, 211, 100, 0.14);
-    }
+    details.layer[open] { border-color: var(--blue); }
+    details.layer.core[open] { border-color: var(--green); }
 
     details.layer summary {
-      padding: 0.75rem 1rem;
+      padding: 0.72rem 1rem;
       cursor: pointer;
       list-style: none;
       display: flex;
@@ -144,28 +150,15 @@
       align-items: center;
       gap: 0.75rem;
       font-size: 0.88rem;
-      color: var(--fg);
     }
 
     details.layer summary::-webkit-details-marker { display: none; }
 
     .badge {
       font-size: 0.74rem;
-      padding: 0.15rem 0.5rem;
+      padding: 0.14rem 0.5rem;
       border-radius: 4px;
       background: rgba(139, 148, 158, 0.16);
-      color: var(--muted);
-    }
-
-    details.layer.core .badge {
-      background: rgba(86, 211, 100, 0.16);
-      color: var(--green);
-    }
-
-    .layer-body {
-      padding: 0.6rem 1rem 0.85rem;
-      border-top: 1px dashed rgba(139, 148, 158, 0.22);
-      font-size: 0.84rem;
       color: var(--muted);
     }
 
@@ -174,15 +167,20 @@
       font-size: 0.8rem;
       color: var(--blue);
       line-height: 1;
-      opacity: 0.8;
     }
 
-    /* Klickbarer Mini-Stammbaum / Türen */
+    .layer-body {
+      padding: 0.6rem 1rem 0.85rem;
+      border-top: 1px dashed rgba(139, 148, 158, 0.22);
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
     .doors {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
       gap: 0.75rem;
-      margin: 0.9rem 0 0.5rem;
+      margin: 0.85rem 0 0.4rem;
     }
 
     .door {
@@ -193,23 +191,16 @@
       border-radius: 8px;
       color: var(--fg);
       text-decoration: none;
-      transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+      transition: transform 0.16s ease, border-color 0.16s ease;
     }
 
     .door:hover {
       transform: translateY(-2px);
       border-color: var(--blue);
-      background: rgba(121, 192, 255, 0.10);
     }
 
-    .door.root {
-      border-color: rgba(86, 211, 100, 0.45);
-    }
-
-    .door.root:hover {
-      border-color: var(--green);
-      background: rgba(86, 211, 100, 0.12);
-    }
+    .door.root { border-color: rgba(86, 211, 100, 0.45); }
+    .door.root:hover { border-color: var(--green); }
 
     .door-path {
       display: block;
@@ -220,12 +211,7 @@
     }
 
     .door.root .door-path { color: var(--green); }
-
-    .door-desc {
-      display: block;
-      font-size: 0.76rem;
-      color: var(--muted);
-    }
+    .door-desc { display: block; font-size: 0.78rem; color: var(--muted); }
 
     footer {
       display: flex;
@@ -240,29 +226,18 @@
       color: var(--muted);
     }
 
-    footer a {
-      color: var(--blue);
-      text-decoration: none;
-    }
+    footer a { color: var(--blue); text-decoration: none; }
     footer a:hover { text-decoration: underline; }
-
-    @media (max-width: 600px) {
-      body { padding: 1.2rem 0.7rem; }
-      .screen { padding: 1.25rem 1rem; }
-      footer { padding: 0.75rem 1rem; }
-    }
   </style>
 </head>
 <body>
   <article class="terminal-window">
     <header class="titlebar">
-      <div class="window-dots" aria-hidden="true">
-        <span class="dot active"></span>
-        <span class="dot"></span>
-        <span class="dot"></span>
-      </div>
       <span>l4x9k1 — ~/start</span>
-      <span>no-js · just curiosity</span>
+      <nav class="mode-switch" aria-label="Modus wählen">
+        <a class="active" href="/">USER-MOD</a>
+        <a href="/nerd.html">NERD-MOD</a>
+      </nav>
     </header>
 
     <main class="screen">
@@ -271,44 +246,44 @@
       </p>
 
       <p class="tagline">
-        Ein Computer hat einen geheimen Maschinenraum. Klicke die 3 Türen der Reihe nach auf und begleite ein Datenpaket auf seiner Reise!
+        Ein Computer hat unten einen starken Motor. Viele Systeme bauen oben darauf auf. Klicke die 3 Türen der Reihe nach auf.
       </p>
 
-      <section class="game-box" aria-label="Mini-Spiel: Datenfluss durch die drei Schichten">
-        <p class="game-title">MINI-QUEST :: Begleite das Signal „Hallo!“ von oben nach unten</p>
+      <section class="game-box" aria-label="Mini-Spiel: Weg eines Signals">
+        <p class="game-title">MINI-QUEST :: Ein Signal reist von oben nach unten</p>
 
         <div class="layer-stack">
           <details class="layer">
             <summary>
-              <span>[1] Die Bühne (Was du siehst)</span>
-              <span class="badge">Klick zum Öffnen</span>
+              <span>[1] Oben: Was du siehst und drückst</span>
+              <span class="badge">Tür 1</span>
             </summary>
             <div class="layer-body">
-              Du drückst eine Taste oder öffnest ein Spiel. Dein Signal startet hier – schick es einen Stock tiefer zur Übersetzer-Brücke!
+              Du drückst eine Taste. Dein Signal startet hier. Gehe einen Schritt tiefer.
             </div>
           </details>
 
-          <div class="flow-arrow" aria-hidden="true">↓ Daten fließen weiter ↓</div>
+          <div class="flow-arrow" aria-hidden="true">↓</div>
 
           <details class="layer">
             <summary>
-              <span>[2] Die Boten &amp; Kabel (Treiber)</span>
-              <span class="badge">Klick zum Öffnen</span>
+              <span>[2] Mitte: Übersetzer und Kabel</span>
+              <span class="badge">Tür 2</span>
             </summary>
             <div class="layer-body">
-              Hier warten schnelle Boten für Tastatur, Bildschirm, Sound und WLAN. Sie übersetzen dein Signal so, dass der Motor es versteht – ab nach unten!
+              Hier helfen kleine Programme. Sie übersetzen den Tastendruck für die Technik. Gehe noch einen Schritt tiefer.
             </div>
           </details>
 
-          <div class="flow-arrow" aria-hidden="true">↓ Daten erreichen den Kern ↓</div>
+          <div class="flow-arrow" aria-hidden="true">↓</div>
 
           <details class="layer core">
             <summary>
-              <span>[3] Der Maschinenraum (Kernel)</span>
-              <span class="badge">Ziel erreicht</span>
+              <span>[3] Unten: Der Kern (Linux-Kernel)</span>
+              <span class="badge">Tür 3</span>
             </summary>
             <div class="layer-body">
-              Geschafft! Hier entscheidet der Chef-Motor, wer Rechenzeit bekommt und wo alles gespeichert wird. Danach schickt er die Antwort blitzschnell denselben Weg wieder nach oben.
+              Hier arbeitet der Kern. Er verteilt die Arbeit und speichert Daten. Danach geht die Antwort wieder nach oben.
             </div>
           </details>
         </div>
@@ -318,32 +293,32 @@
         <span class="user">entdecker@l4x9k1</span><span class="sep">:</span><span class="dir">~</span><span class="sep">$</span> ls ./tueren/
       </p>
 
-      <nav class="doors" aria-label="Räume im Projekt">
+      <nav class="doors" aria-label="Räume">
         <a class="door root" href="/kernel/">
           <span class="door-path">/kernel/</span>
-          <span class="door-desc">Der Motor dahinter</span>
+          <span class="door-desc">Der Kern unten</span>
         </a>
         <a class="door" href="/debian/">
           <span class="door-path">/debian/</span>
-          <span class="door-desc">Stabil &amp; bekannt</span>
+          <span class="door-desc">Debian und Ableger</span>
         </a>
         <a class="door" href="/redhat/">
           <span class="door-path">/redhat/</span>
-          <span class="door-desc">Große Firmen &amp; Server</span>
+          <span class="door-desc">Red Hat, Fedora und mehr</span>
         </a>
         <a class="door" href="/arch/">
           <span class="door-path">/arch/</span>
-          <span class="door-desc">Selber bauen</span>
+          <span class="door-desc">Arch und Ableger</span>
         </a>
         <a class="door" href="/andere/">
           <span class="door-path">/andere/</span>
-          <span class="door-desc">Eigene Wege</span>
+          <span class="door-desc">Weitere Systeme</span>
         </a>
       </nav>
     </main>
 
     <footer>
-      <span>status: ok · js: off · cookies: none</span>
+      <span>modus: leicht · js: aus · cookies: keine</span>
       <span><a href="/impressum">impressum</a></span>
     </footer>
   </article>
