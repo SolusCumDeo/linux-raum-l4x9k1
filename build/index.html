@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <title>~/l4x9k1 — Kernel &amp; Distributionen</title>
+  <title>~/l4x9k1 — Hardware, Kernel &amp; Distributionen</title>
   <style>
     :root {
       --bg-outer: #090c10;
@@ -140,15 +140,58 @@
     }
 
     .intro {
-      margin: 0 0 1.65rem;
+      margin: 0 0 1.4rem;
       padding-left: 1rem;
       border-left: 2px solid rgba(121, 192, 255, 0.42);
       color: var(--muted);
-      max-width: 74ch;
+      max-width: 76ch;
+    }
+
+    /* Drei-Zonen-Brücke: Hardware -> Middleware -> Software/Kernel */
+    .boot-split {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 0.85rem;
+      margin: 0 0 1.85rem;
+    }
+
+    .split-zone {
+      padding: 0.95rem 1.05rem;
+      background: rgba(9, 12, 16, 0.56);
+      border: 1px solid var(--win-border);
+      border-radius: 8px;
+    }
+
+    .split-zone.hw { border-top: 2px solid var(--path); }
+    .split-zone.fw { border-top: 2px solid var(--amber); }
+    .split-zone.sw { border-top: 2px solid var(--prompt); }
+
+    .zone-tag {
+      display: block;
+      font-size: 0.7rem;
+      letter-spacing: 0.03em;
+      color: var(--muted);
+      margin-bottom: 0.25rem;
+    }
+
+    .split-zone.hw .zone-tag { color: var(--path); }
+    .split-zone.fw .zone-tag { color: var(--amber); }
+    .split-zone.sw .zone-tag { color: var(--prompt); }
+
+    .split-zone h2 {
+      margin: 0 0 0.35rem;
+      font-size: 0.88rem;
+      color: var(--fg);
+    }
+
+    .split-zone p {
+      margin: 0;
+      font-size: 0.8rem;
+      color: var(--muted);
     }
 
     .tree-box {
-      margin: 1.1rem 0 1.6rem;
+      margin: 1rem 0 1.6rem;
       padding: 1.25rem 1rem;
       background: rgba(9, 12, 16, 0.65);
       border: 1px solid var(--win-border);
@@ -297,7 +340,7 @@
           <span class="dot"></span>
           <span class="dot"></span>
         </div>
-        <span>l4x9k1 — ~/kernel/distros</span>
+        <span>l4x9k1 — ~/boot/kernel</span>
       </div>
       <nav class="mode-switch" aria-label="Modus wählen">
         <a class="active" href="/">USER-MOD</a>
@@ -307,11 +350,35 @@
 
     <main class="screen">
       <p class="cmd">
-        <span class="user">raum@l4x9k1</span><span class="sep">:</span><span class="dir">~/kernel</span><span class="sep">$</span> tree --depth=3 --with-notes<span class="cursor" aria-hidden="true"></span>
+        <span class="user">raum@l4x9k1</span><span class="sep">:</span><span class="dir">~</span><span class="sep">$</span> ./boot-overview --from-socket<span class="cursor" aria-hidden="true"></span>
       </p>
 
       <p class="intro">
-        Ein gemeinsamer Kern, vier große Linien und ihre Ableger – direkt mit Kurznotizen im Baum verknüpft (von unten nach oben: Low → High).
+        Bevor ein Betriebssystem startet, braucht ein Computer drei Stufen: die greifbaren Bauteile, eine kleine Start-Brücke im festen Speicher und erst danach den eigentlichen Kernel.
+      </p>
+
+      <section class="boot-split" aria-label="Von der Hardware über Firmware zum Kernel">
+        <div class="split-zone hw">
+          <span class="zone-tag">01 · HARDWARE (SOCKEL &amp; PLATINE)</span>
+          <h2>Bauteile &amp; Strom</h2>
+          <p>CPU zum Rechnen, RAM als Arbeitstisch, SSD als Regal und das Motherboard als Straßennetz dazwischen. Ohne Software schläft das alles.</p>
+        </div>
+
+        <div class="split-zone fw">
+          <span class="zone-tag">02 · MIDDLEWARE (BIOS / UEFI &amp; ROM)</span>
+          <h2>Die Start-Brücke</h2>
+          <p>Sitzt fest im Chip auf dem Board. Weckt beim Einschalten die Bauteile auf, prüft grob, was da ist, und übergibt den Staffelstab an das System.</p>
+        </div>
+
+        <div class="split-zone sw">
+          <span class="zone-tag">03 · SOFTWARE (KERNEL &amp; RÄUME)</span>
+          <h2>Der Motor übernimmt</h2>
+          <p>Ab hier läuft der Linux-Kernel im Speicher, verteilt Rechenzeit und Speicher – und die Distributionen bauen darauf ihre eigene Oberfläche.</p>
+        </div>
+      </section>
+
+      <p class="cmd">
+        <span class="user">raum@l4x9k1</span><span class="sep">:</span><span class="dir">~/kernel</span><span class="sep">$</span> tree --depth=3 --with-notes
       </p>
 
       <div class="tree-box">
@@ -431,10 +498,10 @@
       </section>
 
       <details>
-        <summary>./probe-fs.sh — Was wartet hinter /fs/?</summary>
+        <summary>./probe-fs.sh — Wie hängen Kernel und Dateisystem (/) zusammen?</summary>
         <div class="details-body">
           <div class="pulse-line">[PING /fs/] Verbindung zu den Zimmern unter / bereit …</div>
-          Dort begegnest du Patrick auf dem Weg zu Tux und schaust in die Zimmer unter <code>/</code>: <code>/dev</code>, <code>/sys</code>, <code>/proc</code> sowie <code>/etc</code>, <code>/usr</code>, <code>/var</code> und <code>/home</code>. → <a href="/fs/">Direkt zu /fs/</a>
+          Der Kernel ist der Motor im Speicher, aber über <code>/dev</code>, <code>/sys</code> und <code>/proc</code> schaust du direkt in ihn hinein. Alles andere (<code>/etc</code>, <code>/usr</code>, <code>/var</code>, <code>/home</code>) sortiert deinen Alltag. → <a href="/fs/">Direkt zu /fs/</a>
         </div>
       </details>
 
