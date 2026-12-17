@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>~/l4x9k1 — Kernel &amp; Distributionen</title>
+  <style>
+    :root {
+      --bg-outer: #090c10;
+      --glow-a: rgba(63, 185, 80, 0.10);
+      --glow-b: rgba(88, 166, 255, 0.08);
+      --win-bg: rgba(16, 21, 27, 0.84);
+      --win-header: rgba(24, 31, 39, 0.90);
+      --win-border: rgba(139, 148, 158, 0.24);
+      --fg: #d9e2ec;
+      --muted: #7f8d9b;
+      --prompt: #56d364;
+      --path: #79c0ff;
+      --line: rgba(121, 192, 255, 0.48);
+      --node-bg: rgba(22, 29, 37, 0.95);
+      --node-border: rgba(121, 192, 255, 0.38);
+      --node-root-bg: rgba(24, 44, 36, 0.92);
+      --node-root-border: rgba(86, 211, 100, 0.65);
+      --node-sub-bg: rgba(15, 20, 26, 0.92);
+      --node-sub-border: rgba(139, 148, 158, 0.32);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 2.5rem 1.25rem;
+      background-color: var(--bg-outer);
+      background-image:
+        radial-gradient(circle at 18% 12%, var(--glow-a), transparent 40%),
+        radial-gradient(circle at 82% 88%, var(--glow-b), transparent 42%);
+      color: var(--fg);
+      font-family: ui-monospace, "Cascadia Code", "JetBrains Mono", "Liberation Mono", Menlo, Monaco, Consolas, monospace;
+      font-size: 0.92rem;
+      line-height: 1.65;
+    }
+
+    .terminal-window {
+      max-width: 960px;
+      margin: 0 auto;
+      background: var(--win-bg);
+      border: 1px solid var(--win-border);
+      border-radius: 12px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      overflow: hidden;
+    }
+
+    .titlebar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.72rem 1.1rem;
+      background: var(--win-header);
+      border-bottom: 1px solid var(--win-border);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .window-dots {
+      display: flex;
+      gap: 0.45rem;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(139, 148, 158, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .dot.active { background: rgba(86, 211, 100, 0.55); }
+
+    .screen {
+      padding: 2rem 1.85rem 1.65rem;
+    }
+
+    .cmd {
+      margin: 0 0 1.1rem;
+      font-size: 0.9rem;
+      word-break: break-word;
+    }
+
+    .cmd .user { color: var(--prompt); }
+    .cmd .sep { color: var(--muted); }
+    .cmd .dir { color: var(--path); }
+
+    .intro {
+      margin: 0 0 1.8rem;
+      padding-left: 1rem;
+      border-left: 2px solid var(--node-border);
+      color: var(--muted);
+      max-width: 72ch;
+    }
+
+    .tree-box {
+      margin: 1.25rem 0 2rem;
+      padding: 1.25rem 1rem;
+      background: rgba(9, 12, 16, 0.65);
+      border: 1px solid var(--win-border);
+      border-radius: 8px;
+      overflow-x: auto;
+    }
+
+    svg {
+      display: block;
+      width: 100%;
+      min-width: 720px;
+      height: auto;
+    }
+
+    .notes {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin: 1.5rem 0 0.5rem;
+    }
+
+    .note {
+      padding: 0.95rem 1.05rem;
+      background: rgba(9, 12, 16, 0.45);
+      border: 1px solid var(--win-border);
+      border-radius: 8px;
+    }
+
+    .note-title {
+      margin: 0 0 0.35rem;
+      font-size: 0.84rem;
+      color: var(--path);
+    }
+
+    .note p {
+      margin: 0;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      padding: 0.85rem 1.85rem;
+      border-top: 1px solid var(--win-border);
+      background: rgba(9, 12, 16, 0.38);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    footer a {
+      color: var(--path);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 600px) {
+      body { padding: 1.25rem 0.75rem; }
+      .screen { padding: 1.35rem 1.15rem; }
+      footer { padding: 0.8rem 1.15rem; }
+    }
+  </style>
+</head>
+<body>
+  <article class="terminal-window">
+    <header class="titlebar">
+      <div class="window-dots" aria-hidden="true">
+        <span class="dot active"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+      </div>
+      <span>l4x9k1 — ~/kernel/distros</span>
+      <span>utf-8 · no-js</span>
+    </header>
+
+    <main class="screen">
+      <p class="cmd">
+        <span class="user">raum@l4x9k1</span><span class="sep">:</span><span class="dir">~/kernel</span><span class="sep">$</span> tree --depth=3 --families
+      </p>
+
+      <p class="intro">
+        Ein gemeinsamer Kern, vier große Entwicklungslinien. Von unten nach oben gelesen zeigt das Schema, wie Distributionen auf dem Kernel aufbauen und sich als Upstream und Downstream verzweigen.
+      </p>
+
+      <div class="tree-box">
+        <svg viewBox="0 0 880 410" role="img" aria-label="Baumschema der großen Distributionsfamilien ausgehend vom Kernel">
+          <g stroke="rgba(121, 192, 255, 0.45)" stroke-width="1.6" fill="none">
+            <path d="M440,62 L440,94 L125,94 L125,130" />
+            <path d="M440,94 L345,94 L345,130" />
+            <path d="M440,94 L555,94 L555,130" />
+            <path d="M440,94 L755,94 L755,130" />
+            <path d="M125,174 L125,220" />
+            <path d="M125,264 L125,294 L70,294 L70,320" />
+            <path d="M125,294 L185,294 L185,320" />
+            <path d="M345,174 L345,220" />
+            <path d="M345,264 L345,320" />
+            <path d="M555,174 L555,220" />
+            <path d="M555,264 L555,320" />
+            <path d="M755,174 L755,220" />
+            <path d="M755,264 L755,320" />
+          </g>
+
+          <g>
+            <rect x="330" y="18" width="220" height="44" rx="7" fill="rgba(24, 44, 36, 0.92)" stroke="rgba(86, 211, 100, 0.65)" stroke-width="1.5"/>
+            <text x="440" y="45" text-anchor="middle" fill="#d9e2ec" font-size="13" font-weight="600">/kernel (kernel.org)</text>
+          </g>
+
+          <g font-size="12.5" font-weight="600" text-anchor="middle" fill="#d9e2ec">
+            <rect x="42" y="130" width="166" height="44" rx="6" fill="rgba(22, 29, 37, 0.95)" stroke="rgba(121, 192, 255, 0.48)"/>
+            <text x="125" y="156">Debian (.deb / apt)</text>
+
+            <rect x="255" y="130" width="180" height="44" rx="6" fill="rgba(22, 29, 37, 0.95)" stroke="rgba(121, 192, 255, 0.48)"/>
+            <text x="345" y="156">Red Hat / Fedora (.rpm)</text>
+
+            <rect x="475" y="130" width="160" height="44" rx="6" fill="rgba(22, 29, 37, 0.95)" stroke="rgba(121, 192, 255, 0.48)"/>
+            <text x="555" y="156">Arch (pacman)</text>
+
+            <rect x="670" y="130" width="170" height="44" rx="6" fill="rgba(22, 29, 37, 0.95)" stroke="rgba(121, 192, 255, 0.48)"/>
+            <text x="755" y="156">Eigenständige Linien</text>
+          </g>
+
+          <g font-size="11.5" text-anchor="middle" fill="#b7c4d1">
+            <rect x="60" y="220" width="130" height="44" rx="6" fill="rgba(15, 20, 26, 0.92)" stroke="rgba(139, 148, 158, 0.38)"/>
+            <text x="125" y="246">Ubuntu</text>
+
+            <rect x="16" y="320" width="108" height="42" rx="6" fill="rgba(15, 20, 26, 0.92)" stroke="rgba(139, 148, 158, 0.28)"/>
+            <text x="70" y="345">Linux Mint</text>
+
+            <rect x="136" y="320" width="98" height="42" rx="6" fill="rgba(15, 20, 26, 0.92)" stroke="rgba(139, 148, 158, 0.28)"/>
+            <text x="185" y="345">Pop!_OS</text>
+
+            <rect x="265" y="220" width="160" height="44" rx="6" fill="rgba(15, 20, 26, 0.92)" stroke="rgba(139, 148, 158, 0.38)"/>
+            <text x="345" y="246">RHEL / CentOS Stream</text>
+
+            <rect x="265" y="320" width="160" height="42" rx="6" fill="rgba(15, 20, 26, 0.92)" stroke="rgba(139, 148, 158, 0.28)"/>
+            <text x="345" y="345">AlmaLinux / Rocky</text>
+
+            <rect x="485" y="220" width="140" height="44" rx="6" fill="rgba(15, 20, 26, 0.92)" stroke="rgba(139, 148, 158, 0.38)"/>
+            <text x="555" y="246">EndeavourOS</text>
+
+            <rect x="485" y="320" width="140" height="42" rx="6" fill="rgba(15, 20, 26, 0.92)" stroke="rgba(139, 148, 158, 0.28)"/>
+            <text x="555" y="345">Manjaro</text>
+
+            <rect x="675" y="220" width="160" height="44" rx="6" fill="rgba(15, 20, 26, 0.92)" stroke="rgba(139, 148, 158, 0.38)"/>
+            <text x="755" y="246">openSUSE / Slackware</text>
+
+            <rect x="675" y="320" width="160" height="42" rx="6" fill="rgba(15, 20, 26, 0.92)" stroke="rgba(139, 148, 158, 0.28)"/>
+            <text x="755" y="345">Gentoo / Alpine</text>
+          </g>
+        </svg>
+      </div>
+
+      <p class="cmd" style="margin-top: 1.5rem;">
+        <span class="user">raum@l4x9k1</span><span class="sep">:</span><span class="dir">~/kernel</span><span class="sep">$</span> cat README.short
+      </p>
+
+      <section class="notes">
+        <div class="note">
+          <h2 class="note-title">01 / kern &amp; system</h2>
+          <p>Der Kernel steuert Hardware, Speicher und Rechte. Eine Distribution bündelt ihn mit Systemtools, Paketverwaltung und Oberfläche.</p>
+        </div>
+        <div class="note">
+          <h2 class="note-title">02 / upstream -&gt; downstream</h2>
+          <p>Änderungen fließen von oben nach unten: Korrekturen aus der Basis erreichen zeitversetzt die jeweiligen Ableger.</p>
+        </div>
+        <div class="note">
+          <h2 class="note-title">03 / nächster schritt</h2>
+          <p>Aufbauend auf diesem Baum folgen Dateisystem-Hierarchie, Zugriffsrechte und der Alltag auf der Shell.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span>status: ok · js: off · cookies: none</span>
+      <span><a href="/impressum">impressum</a></span>
+    </footer>
+  </article>
+</body>
+</html>
