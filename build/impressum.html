@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>~/l4x9k1/impressum — Anbieterkennzeichnung</title>
+  <style>
+    :root {
+      --bg-outer: #090c10;
+      --glow-a: rgba(63, 185, 80, 0.10);
+      --glow-b: rgba(88, 166, 255, 0.08);
+      --win-bg: rgba(16, 21, 27, 0.84);
+      --win-header: rgba(24, 31, 39, 0.90);
+      --win-border: rgba(139, 148, 158, 0.24);
+      --fg: #d9e2ec;
+      --muted: #7f8d9b;
+      --prompt: #56d364;
+      --path: #79c0ff;
+      --line-accent: rgba(121, 192, 255, 0.45);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 2.5rem 1.25rem;
+      background-color: var(--bg-outer);
+      background-image:
+        radial-gradient(circle at 18% 12%, var(--glow-a), transparent 40%),
+        radial-gradient(circle at 82% 88%, var(--glow-b), transparent 42%);
+      color: var(--fg);
+      font-family: ui-monospace, "Cascadia Code", "JetBrains Mono", "Liberation Mono", Menlo, Monaco, Consolas, monospace;
+      font-size: 0.92rem;
+      line-height: 1.65;
+    }
+
+    .terminal-window {
+      max-width: 780px;
+      margin: 0 auto;
+      background: var(--win-bg);
+      border: 1px solid var(--win-border);
+      border-radius: 12px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      overflow: hidden;
+    }
+
+    .titlebar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.72rem 1.1rem;
+      background: var(--win-header);
+      border-bottom: 1px solid var(--win-border);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .window-dots { display: flex; gap: 0.45rem; }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(139, 148, 158, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .dot.active { background: rgba(86, 211, 100, 0.55); }
+    .screen { padding: 2rem 1.85rem 1.65rem; }
+
+    .cmd {
+      margin: 0 0 1.25rem;
+      font-size: 0.9rem;
+      word-break: break-word;
+    }
+
+    .cmd .user { color: var(--prompt); }
+    .cmd .sep { color: var(--muted); }
+    .cmd .dir { color: var(--path); }
+
+    .block {
+      margin: 0 0 1.5rem;
+      padding: 1rem 1.15rem;
+      background: rgba(9, 12, 16, 0.52);
+      border: 1px solid var(--win-border);
+      border-left: 2px solid var(--line-accent);
+      border-radius: 8px;
+    }
+
+    .block-title {
+      margin: 0 0 0.5rem;
+      font-size: 0.85rem;
+      color: var(--path);
+    }
+
+    p { margin: 0; font-size: 0.86rem; color: var(--fg); }
+    p.muted { color: var(--muted); font-size: 0.84rem; }
+    a { color: var(--path); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      padding: 0.85rem 1.85rem;
+      border-top: 1px solid var(--win-border);
+      background: rgba(9, 12, 16, 0.38);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    @media (max-width: 600px) {
+      body { padding: 1.25rem 0.75rem; }
+      .screen { padding: 1.35rem 1.15rem; }
+      footer { padding: 0.8rem 1.15rem; }
+    }
+  </style>
+</head>
+<body>
+  <article class="terminal-window">
+    <header class="titlebar">
+      <div class="window-dots" aria-hidden="true">
+        <span class="dot active"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+      </div>
+      <span>l4x9k1 — ~/impressum</span>
+      <span>§ 5 DDG · no-js</span>
+    </header>
+
+    <main class="screen">
+      <p class="cmd">
+        <span class="user">raum@l4x9k1</span><span class="sep">:</span><span class="dir">~</span><span class="sep">$</span> cat ./impressum.txt
+      </p>
+
+      <section class="block">
+        <h1 class="block-title"># Angaben gemäß § 5 DDG</h1>
+        <p>
+          <span>@@IMPRINT_NAME@@</span><br>
+          <span>@@IMPRINT_STREET@@</span><br>
+          <span>@@IMPRINT_POSTAL_CITY@@</span>
+        </p>
+      </section>
+
+      <section class="block">
+        <h2 class="block-title"># Kontakt</h2>
+        <p>
+          E-Mail: <a href="mailto:nexus.genesis.it@gmail.com">nexus.genesis.it@gmail.com</a>
+        </p>
+      </section>
+
+      <section class="block">
+        <h2 class="block-title"># Hinweise zum Betrieb</h2>
+        <p class="muted">
+          Dieses Angebot stellt frei zugängliche Lern- und Übersichtsinhalte zum Linux-Kernel und zu Linux-Distributionen im Raum l4x9k1 bereit. Eigene Tracking-Skripte, Werbe-Cookies oder Kontaktformulare werden nicht betrieben. Für verlinkte externe Plattformen gelten deren jeweilige Bestimmungen.
+        </p>
+      </section>
+    </main>
+
+    <footer>
+      <span>status: ok · js: off · cookies: none</span>
+      <span><a href="/">← cd ~</a></span>
+    </footer>
+  </article>
+</body>
+</html>
