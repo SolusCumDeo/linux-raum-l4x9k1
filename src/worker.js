@@ -38,7 +38,7 @@ export default {
     }
 
     const assetRequest = new Request(url.toString(), request);
-    const assetResponse = await env.ASSETS.fetch(assetRequest);
+    const assetResponse = await env.ASSETS.fetch(new Request(new URL("/impressum", url), request));
     if (!assetResponse.ok) return assetResponse;
 
     const required = ["IMPRINT_NAME", "IMPRINT_STREET", "IMPRINT_POSTAL_CITY"];
