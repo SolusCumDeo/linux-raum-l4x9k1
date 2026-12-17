@@ -4,45 +4,47 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <title>~/l4x9k1 — User-Mod (Leichte Sprache)</title>
+  <title>~/l4x9k1/kernel — User-Mod (Der Motor)</title>
   <style>
     :root {
       --bg-outer: #090c10;
-      --glow-a: rgba(86, 211, 100, 0.12);
-      --glow-b: rgba(121, 192, 255, 0.10);
-      --win-bg: rgba(16, 21, 27, 0.86);
-      --win-header: rgba(24, 31, 39, 0.92);
-      --win-border: rgba(139, 148, 158, 0.25);
-      --fg: #e6edf3;
-      --muted: #9aa5b1;
-      --green: #56d364;
-      --blue: #79c0ff;
-      --amber: #f2cc60;
+      --glow-a: rgba(63, 185, 80, 0.10);
+      --glow-b: rgba(88, 166, 255, 0.08);
+      --win-bg: rgba(16, 21, 27, 0.84);
+      --win-header: rgba(24, 31, 39, 0.90);
+      --win-border: rgba(139, 148, 158, 0.24);
+      --fg: #d9e2ec;
+      --muted: #7f8d9b;
+      --prompt: #56d364;
+      --path: #79c0ff;
+      --amber: #e3b341;
     }
 
-    * { box-sizing: border-box; }
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
 
     body {
       margin: 0;
       min-height: 100vh;
-      padding: 2rem 1.25rem;
+      padding: 2.5rem 1.25rem;
       background-color: var(--bg-outer);
       background-image:
         radial-gradient(circle at 18% 12%, var(--glow-a), transparent 40%),
         radial-gradient(circle at 82% 88%, var(--glow-b), transparent 42%);
       color: var(--fg);
       font-family: ui-monospace, "Cascadia Code", "JetBrains Mono", "Liberation Mono", Menlo, Monaco, Consolas, monospace;
-      font-size: 0.94rem;
+      font-size: 0.92rem;
       line-height: 1.65;
     }
 
     .terminal-window {
-      max-width: 920px;
+      max-width: 980px;
       margin: 0 auto;
       background: var(--win-bg);
       border: 1px solid var(--win-border);
       border-radius: 12px;
-      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.58);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       overflow: hidden;
@@ -54,11 +56,43 @@
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 0.6rem;
-      padding: 0.7rem 1.1rem;
+      padding: 0.72rem 1.1rem;
       background: var(--win-header);
       border-bottom: 1px solid var(--win-border);
       font-size: 0.78rem;
       color: var(--muted);
+    }
+
+    .title-left {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .window-dots {
+      display: flex;
+      gap: 0.45rem;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(139, 148, 158, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .dot.active {
+      background: rgba(86, 211, 100, 0.55);
+    }
+
+    .top-home {
+      color: var(--path);
+      text-decoration: none;
+    }
+
+    .top-home:hover {
+      text-decoration: underline;
     }
 
     .mode-switch {
@@ -69,15 +103,15 @@
     }
 
     .mode-switch a {
-      padding: 0.25rem 0.6rem;
+      padding: 0.24rem 0.6rem;
       text-decoration: none;
       color: var(--muted);
-      font-size: 0.75rem;
+      font-size: 0.74rem;
     }
 
     .mode-switch a.active {
-      background: rgba(86, 211, 100, 0.18);
-      color: var(--green);
+      background: rgba(86, 211, 100, 0.16);
+      color: var(--prompt);
       font-weight: 600;
     }
 
@@ -85,15 +119,19 @@
       color: var(--fg);
     }
 
-    .screen { padding: 1.8rem 1.7rem 1.5rem; }
+    .screen {
+      padding: 2rem 1.85rem 1.65rem;
+    }
 
     .cmd {
-      margin: 0 0 0.85rem;
+      margin: 0 0 1rem;
       font-size: 0.9rem;
+      word-break: break-word;
     }
-    .cmd .user { color: var(--green); }
+
+    .cmd .user { color: var(--prompt); }
     .cmd .sep { color: var(--muted); }
-    .cmd .dir { color: var(--blue); }
+    .cmd .dir { color: var(--path); }
 
     .cursor {
       display: inline-block;
@@ -101,117 +139,164 @@
       height: 1.05em;
       vertical-align: text-bottom;
       margin-left: 0.25rem;
-      background: var(--green);
-      animation: blink 1.1s steps(1, end) infinite;
+      background: var(--prompt);
+      animation: blink 1.15s steps(1, end) infinite;
     }
-    @keyframes blink { 0%, 50% { opacity: 1; } 50.01%, 100% { opacity: 0; } }
 
-    .tagline {
-      margin: 0 0 1.4rem;
-      color: var(--fg);
+    @keyframes blink {
+      0%, 50% { opacity: 1; }
+      50.01%, 100% { opacity: 0; }
+    }
+
+    .intro {
+      margin: 0 0 1.6rem;
+      padding-left: 1rem;
+      border-left: 2px solid rgba(121, 192, 255, 0.42);
+      color: var(--muted);
+      max-width: 76ch;
     }
 
     .game-box {
-      margin: 0 0 1.8rem;
-      padding: 1.1rem 1.15rem;
-      background: rgba(9, 12, 16, 0.68);
-      border: 1px solid rgba(242, 204, 96, 0.32);
-      border-radius: 10px;
+      margin: 0 0 1.65rem;
+      padding: 1.15rem 1.2rem;
+      background: rgba(9, 12, 16, 0.65);
+      border: 1px solid var(--win-border);
+      border-top: 2px solid var(--amber);
+      border-radius: 8px;
     }
 
     .game-title {
-      margin: 0 0 0.65rem;
-      font-size: 0.84rem;
+      margin: 0 0 0.8rem;
+      font-size: 0.8rem;
+      letter-spacing: 0.03em;
       color: var(--amber);
     }
 
     .layer-stack {
       display: flex;
       flex-direction: column;
-      gap: 0.5rem;
+      gap: 0.55rem;
     }
 
     details.layer {
       border-radius: 8px;
       border: 1px solid var(--win-border);
-      background: rgba(22, 29, 37, 0.72);
+      background: rgba(16, 21, 27, 0.78);
       overflow: hidden;
     }
 
-    details.layer[open] { border-color: var(--blue); }
-    details.layer.core[open] { border-color: var(--green); }
+    details.layer[open] {
+      border-color: rgba(121, 192, 255, 0.55);
+    }
+
+    details.layer.core[open] {
+      border-color: rgba(86, 211, 100, 0.6);
+    }
 
     details.layer summary {
-      padding: 0.72rem 1rem;
+      padding: 0.74rem 1rem;
       cursor: pointer;
       list-style: none;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 0.75rem;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
+      color: var(--fg);
     }
 
-    details.layer summary::-webkit-details-marker { display: none; }
+    details.layer summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.layer summary .label::before {
+      content: "▸ ";
+      color: var(--prompt);
+    }
+
+    details.layer[open] summary .label::before {
+      content: "▾ ";
+    }
 
     .badge {
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       padding: 0.14rem 0.5rem;
       border-radius: 4px;
-      background: rgba(139, 148, 158, 0.16);
+      background: rgba(139, 148, 158, 0.14);
       color: var(--muted);
+      white-space: nowrap;
+    }
+
+    details.layer.core .badge {
+      background: rgba(86, 211, 100, 0.14);
+      color: var(--prompt);
     }
 
     .flow-arrow {
       text-align: center;
-      font-size: 0.8rem;
-      color: var(--blue);
+      font-size: 0.82rem;
+      color: var(--path);
       line-height: 1;
     }
 
     .layer-body {
-      padding: 0.6rem 1rem 0.85rem;
-      border-top: 1px dashed rgba(139, 148, 158, 0.22);
-      font-size: 0.85rem;
+      padding: 0.7rem 1rem 0.9rem 1.75rem;
+      border-top: 1px solid rgba(139, 148, 158, 0.16);
+      font-size: 0.83rem;
       color: var(--muted);
     }
 
-    .doors {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
-      gap: 0.75rem;
-      margin: 0.85rem 0 0.4rem;
-    }
-
-    .door {
-      display: block;
-      padding: 0.85rem 0.95rem;
+    /* Konsolen-Navigation weiter in den nächsten Raum */
+    .next-console {
+      margin: 0.9rem 0 0.4rem;
+      padding: 1rem 1.15rem;
       background: rgba(9, 12, 16, 0.55);
-      border: 1px solid var(--win-border);
+      border: 1px solid rgba(121, 192, 255, 0.28);
       border-radius: 8px;
-      color: var(--fg);
+    }
+
+    .console-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .console-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }
+
+    .nav-btn {
+      display: inline-block;
+      padding: 0.35rem 0.75rem;
+      border: 1px solid var(--win-border);
+      border-radius: 6px;
+      background: rgba(22, 29, 37, 0.6);
+      color: var(--path);
       text-decoration: none;
-      transition: transform 0.16s ease, border-color 0.16s ease;
+      font-size: 0.8rem;
+      transition: background 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
     }
 
-    .door:hover {
-      transform: translateY(-2px);
-      border-color: var(--blue);
+    .nav-btn:hover {
+      border-color: var(--path);
+      background: rgba(121, 192, 255, 0.12);
+      transform: translateY(-1px);
     }
 
-    .door.root { border-color: rgba(86, 211, 100, 0.45); }
-    .door.root:hover { border-color: var(--green); }
-
-    .door-path {
-      display: block;
-      font-size: 0.86rem;
-      font-weight: 600;
-      color: var(--blue);
-      margin-bottom: 0.2rem;
+    .nav-btn.primary {
+      border-color: rgba(86, 211, 100, 0.55);
+      background: rgba(86, 211, 100, 0.10);
+      color: var(--prompt);
     }
 
-    .door.root .door-path { color: var(--green); }
-    .door-desc { display: block; font-size: 0.78rem; color: var(--muted); }
+    .nav-btn.primary:hover {
+      background: rgba(86, 211, 100, 0.20);
+      border-color: var(--prompt);
+    }
 
     footer {
       display: flex;
@@ -219,47 +304,67 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 0.75rem;
-      padding: 0.85rem 1.7rem;
+      padding: 0.85rem 1.85rem;
       border-top: 1px solid var(--win-border);
-      background: rgba(9, 12, 16, 0.42);
+      background: rgba(9, 12, 16, 0.38);
       font-size: 0.78rem;
       color: var(--muted);
     }
 
-    footer a { color: var(--blue); text-decoration: none; }
-    footer a:hover { text-decoration: underline; }
+    footer a {
+      color: var(--path);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 600px) {
+      body { padding: 1.25rem 0.75rem; }
+      .screen { padding: 1.35rem 1.15rem; }
+      footer { padding: 0.8rem 1.15rem; }
+    }
   </style>
 </head>
 <body>
   <article class="terminal-window">
     <header class="titlebar">
-      <span>l4x9k1 — ~/start</span>
+      <div class="title-left">
+        <div class="window-dots" aria-hidden="true">
+          <span class="dot active"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+        </div>
+        <span>l4x9k1 — /kernel/</span>
+        <a class="top-home" href="/">← start (/)</a>
+      </div>
       <nav class="mode-switch" aria-label="Modus wählen">
-        <a class="active" href="/">USER-MOD</a>
+        <a class="active" href="/kernel/" aria-current="page">USER-MOD</a>
         <a href="/kernel/nerd.html">NERD-MOD</a>
       </nav>
     </header>
 
     <main class="screen">
       <p class="cmd">
-        <span class="user">entdecker@l4x9k1</span><span class="sep">:</span><span class="dir">~</span><span class="sep">$</span> ./start-abenteuer<span class="cursor" aria-hidden="true"></span>
+        <span class="user">entdecker@l4x9k1</span><span class="sep">:</span><span class="dir">/kernel</span><span class="sep">$</span> ./signal-reise --interactive<span class="cursor" aria-hidden="true"></span>
       </p>
 
-      <p class="tagline">
-        Ein Computer hat unten einen starken Motor. Viele Systeme bauen oben darauf auf. Klicke die 3 Türen der Reihe nach auf.
+      <p class="intro">
+        Ein Computer hat unten einen starken Motor – den Linux-Kernel. Viele Systeme bauen oben darauf auf. Klicke die drei Türen der Reihe nach auf, um zu sehen, wie ein Tastendruck bis zum Kern wandert.
       </p>
 
-      <section class="game-box" aria-label="Mini-Spiel: Weg eines Signals">
+      <section class="game-box" aria-label="Mini-Quest: Weg eines Signals">
         <p class="game-title">MINI-QUEST :: Ein Signal reist von oben nach unten</p>
 
         <div class="layer-stack">
           <details class="layer">
             <summary>
-              <span>[1] Oben: Was du siehst und drückst</span>
-              <span class="badge">Tür 1</span>
+              <span class="label">[1] Oben: Was du siehst und drückst</span>
+              <span class="badge">Tür 1 · Oberfläche</span>
             </summary>
             <div class="layer-body">
-              Du drückst eine Taste. Dein Signal startet hier. Gehe einen Schritt tiefer.
+              Du drückst eine Taste oder klickst mit der Maus. Dein Signal startet hier oben bei den Programmen. Gehe einen Schritt tiefer.
             </div>
           </details>
 
@@ -267,11 +372,11 @@
 
           <details class="layer">
             <summary>
-              <span>[2] Mitte: Übersetzer und Kabel</span>
-              <span class="badge">Tür 2</span>
+              <span class="label">[2] Mitte: Übersetzer und Treiber</span>
+              <span class="badge">Tür 2 · Brücke</span>
             </summary>
             <div class="layer-body">
-              Hier helfen kleine Programme. Sie übersetzen den Tastendruck für die Technik. Gehe noch einen Schritt tiefer.
+              Hier helfen kleine Übersetzer. Sie nehmen deinen Tastendruck entgegen und reichen ihn geordnet an die Technik weiter. Gehe noch einen Schritt tiefer.
             </div>
           </details>
 
@@ -279,48 +384,32 @@
 
           <details class="layer core">
             <summary>
-              <span>[3] Unten: Der Kern (Linux-Kernel)</span>
-              <span class="badge">Tür 3</span>
+              <span class="label">[3] Unten: Der Kern (Linux-Kernel)</span>
+              <span class="badge">Tür 3 · Motor</span>
             </summary>
             <div class="layer-body">
-              Hier arbeitet der Kern. Er verteilt die Arbeit und speichert Daten. Danach geht die Antwort wieder nach oben.
+              Hier arbeitet der eigentliche Motor. Er verteilt Rechenzeit, verwaltet den Speicher und spricht direkt mit der Hardware. Danach wandert die Antwort wieder nach oben auf deinen Bildschirm.
             </div>
           </details>
         </div>
       </section>
 
-      <p class="cmd">
-        <span class="user">entdecker@l4x9k1</span><span class="sep">:</span><span class="dir">~</span><span class="sep">$</span> ls ./tueren/
-      </p>
-
-      <nav class="doors" aria-label="Räume">
-        <a class="door root" href="/kernel/">
-          <span class="door-path">/kernel/</span>
-          <span class="door-desc">Der Kern unten</span>
-        </a>
-        <a class="door" href="/debian/">
-          <span class="door-path">/debian/</span>
-          <span class="door-desc">Debian und Ableger</span>
-        </a>
-        <a class="door" href="/redhat/">
-          <span class="door-path">/redhat/</span>
-          <span class="door-desc">Red Hat, Fedora und mehr</span>
-        </a>
-        <a class="door" href="/arch/">
-          <span class="door-path">/arch/</span>
-          <span class="door-desc">Arch und Ableger</span>
-        </a>
-        <a class="door" href="/andere/">
-          <span class="door-path">/andere/</span>
-          <span class="door-desc">Weitere Systeme</span>
-        </a>
-      </nav>
+      <section class="next-console" aria-label="Weitergehen">
+        <div class="console-row">
+          <p class="cmd" style="margin: 0;">
+            <span class="user">entdecker@l4x9k1</span><span class="sep">:</span><span class="dir">/kernel</span><span class="sep">$</span> cd /fs/
+          </p>
+          <div class="console-actions">
+            <a class="nav-btn" href="/">← Zur Übersicht (/)</a>
+            <a class="nav-btn primary" href="/fs/">→ Weiter in die Zimmer (/fs/)</a>
+          </div>
+        </div>
+      </section>
     </main>
 
     <footer>
-      <span>modus: leicht · js: aus · cookies: keine</span>
-      <span><a href="/">← cd ~</a></span>
-      <span><a href="/impressum">impressum</a></span>
+      <span>status: ok · modus: leicht · js: off · cookies: none</span>
+      <span><a href="/">startseite (/)</a> · <a href="/impressum">impressum</a></span>
     </footer>
   </article>
 </body>
