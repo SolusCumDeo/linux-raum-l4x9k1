@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <title>~/l4x9k1/nerd — Systemarchitektur, Signalverarbeitung &amp; Hardware</title>
+  <title>~/l4x9k1 — Nerd-Mod (Systemarchitektur &amp; Hardware)</title>
   <style>
     :root {
       --bg-outer: #07090d;
@@ -25,7 +25,7 @@
     body {
       margin: 0;
       min-height: 100vh;
-      padding: 2rem 1.25rem;
+      padding: 2.5rem 1.25rem;
       background-color: var(--bg-outer);
       background-image:
         radial-gradient(circle at 15% 10%, var(--glow-a), transparent 40%),
@@ -54,12 +54,42 @@
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 0.6rem;
-      padding: 0.7rem 1.1rem;
+      padding: 0.72rem 1.1rem;
       background: var(--win-header);
       border-bottom: 1px solid var(--win-border);
       font-size: 0.78rem;
       color: var(--muted);
     }
+
+    .title-left {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .window-dots {
+      display: flex;
+      gap: 0.45rem;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(139, 148, 158, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .dot.active { background: rgba(121, 192, 255, 0.65); }
+
+    .top-home {
+      color: var(--blue);
+      text-decoration: none;
+      font-size: 0.76rem;
+    }
+
+    .top-home:hover { text-decoration: underline; }
 
     .mode-switch {
       display: inline-flex;
@@ -69,10 +99,10 @@
     }
 
     .mode-switch a {
-      padding: 0.25rem 0.65rem;
+      padding: 0.24rem 0.65rem;
       text-decoration: none;
       color: var(--muted);
-      font-size: 0.75rem;
+      font-size: 0.74rem;
     }
 
     .mode-switch a.active {
@@ -83,20 +113,33 @@
 
     .mode-switch a:hover { color: var(--fg); }
 
-    .screen { padding: 1.8rem 1.7rem 1.5rem; }
+    .screen { padding: 1.85rem 1.8rem 1.55rem; }
 
-    .cmd { margin: 1.35rem 0 0.75rem; font-size: 0.9rem; }
+    .cmd { margin: 1.4rem 0 0.75rem; font-size: 0.9rem; word-break: break-word; }
     .cmd:first-child { margin-top: 0; }
     .cmd .user { color: var(--green); }
     .cmd .sep { color: var(--muted); }
     .cmd .dir { color: var(--blue); }
 
     .lead {
-      margin: 0 0 1.2rem;
+      margin: 0 0 1.15rem;
       padding-left: 0.95rem;
       border-left: 2px solid rgba(121, 192, 255, 0.45);
       color: var(--muted);
-      font-size: 0.85rem;
+      font-size: 0.84rem;
+      max-width: 78ch;
+    }
+
+    .schema-diagram {
+      margin: 0.65rem 0 1.35rem;
+      padding: 1rem 1.1rem;
+      background: rgba(9, 12, 16, 0.72);
+      border: 1px solid var(--win-border);
+      border-radius: 8px;
+      color: var(--fg);
+      font-size: 0.78rem;
+      line-height: 1.5;
+      overflow-x: auto;
     }
 
     .grid-2 {
@@ -113,6 +156,13 @@
       border-radius: 8px;
     }
 
+    .panel-tag {
+      display: inline-block;
+      margin-bottom: 0.35rem;
+      font-size: 0.72rem;
+      color: var(--amber);
+    }
+
     .panel h2 {
       margin: 0 0 0.42rem;
       font-size: 0.84rem;
@@ -125,6 +175,8 @@
       color: var(--muted);
     }
 
+    .panel code { color: var(--fg); }
+
     .ref-table {
       width: 100%;
       border-collapse: collapse;
@@ -134,7 +186,7 @@
 
     .ref-table th,
     .ref-table td {
-      padding: 0.6rem 0.75rem;
+      padding: 0.62rem 0.75rem;
       border: 1px solid var(--win-border);
       text-align: left;
       vertical-align: top;
@@ -176,7 +228,7 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 0.75rem;
-      padding: 0.85rem 1.7rem;
+      padding: 0.85rem 1.8rem;
       border-top: 1px solid var(--win-border);
       background: rgba(9, 12, 16, 0.42);
       font-size: 0.78rem;
@@ -185,12 +237,26 @@
 
     footer a { color: var(--blue); text-decoration: none; }
     footer a:hover { text-decoration: underline; }
+
+    @media (max-width: 600px) {
+      body { padding: 1.25rem 0.75rem; }
+      .screen { padding: 1.35rem 1.15rem; }
+      footer { padding: 0.8rem 1.15rem; }
+    }
   </style>
 </head>
 <body>
   <article class="terminal-window">
     <header class="titlebar">
-      <span>l4x9k1 — ~/nerd-spec</span>
+      <div class="title-left">
+        <div class="window-dots" aria-hidden="true">
+          <span class="dot"></span>
+          <span class="dot active"></span>
+          <span class="dot"></span>
+        </div>
+        <span>l4x9k1 — ~/nerd.html</span>
+        <a class="top-home" href="/">← start (/)</a>
+      </div>
       <nav class="mode-switch" aria-label="Modus wählen">
         <a href="/kernel/">USER-MOD</a>
         <a class="active" href="/nerd.html">NERD-MOD</a>
@@ -201,32 +267,35 @@
       <p class="cmd">
         <span class="user">sys@l4x9k1</span><span class="sep">:</span><span class="dir">~/schema</span><span class="sep">$</span> cat ./rechner-topologie.txt
       </p>
-    
+
       <pre class="schema-diagram" aria-label="Schematischer Aufbau des Rechners von Userspace bis Hardware">
-        [USERSPACE / RING 3]   -- syscall / svc (ABI) -->   [KERNEL / RING 0]
-          (Shells · Tools · Apps)                           (Sched · MM · VFS · cgroups)
-                 |                                                    |
-            (glibc / musl)                                    (IRQ · DMA · SoftIRQ)
-                                                                      v
-                                                 [CPU CORE · L1–L3 CACHE · MMU] <---> [DRAM / NUMA]
-                                                                      \_______________ [PCIe · NVMe · NIC]
+[USERSPACE / RING 3]   -- syscall / svc (ABI) -->   [KERNEL / RING 0]
+  (Shells · Tools · Apps)                           (Sched · MM · VFS · cgroups)
+         |                                                    |
+    (glibc / musl)                                    (IRQ · DMA · SoftIRQ)
+                                                              v
+                                         [CPU CORE · L1–L3 CACHE · MMU] &lt;---&gt; [DRAM / NUMA]
+                                                              \_______________ [PCIe · NVMe · NIC]
       </pre>
+
       <p class="cmd">
         <span class="user">sys@l4x9k1</span><span class="sep">:</span><span class="dir">~/arch</span><span class="sep">$</span> cat ./system-architecture.spec
       </p>
 
       <p class="lead">
-        Privilegientrennung (Ring 0 / Ring 3), deterministische Systemaufruf-Schnittstellen (Syscall-ABI) und entkoppelte Subsysteme definieren die Grenze zwischen dem monolithischen Linux-Kernel und dem Userspace.
+        Privilegientrennung, stabile Systemaufruf-Schnittstellen (Syscall-ABI) und klar abgegrenzte Subsysteme bestimmen das Zusammenspiel zwischen dem monolithischen Linux-Kernel und dem Userspace.
       </p>
 
-      <section class="grid-2" aria-label="Theoretische Grundlagen der Systemarchitektur">
+      <section class="grid-2" aria-label="Systemarchitektur">
         <div class="panel">
-          <h2>01 / Privilegierung &amp; Syscall-ABI</h2>
-          <p>Trennung von Kernel- und Userspace (z. B. x86_64/ARM64 Privilege Levels). Benutzerprozesse wechseln über kontrollierte Systemaufrufe (<code>syscall</code>/<code>svc</code>) und Register-Konventionen in den Kern; <code>glibc</code> bzw. <code>musl</code> kapseln die ABI.</p>
+          <span class="panel-tag">[RING 0 ↔ RING 3 · SYSCALL-ABI]</span>
+          <h2>01 / Privilegierung &amp; Systemaufrufe</h2>
+          <p>Trennung von Kernel- und Userspace (x86_64/ARM64 Privilege Levels). Kontrollierte Übergänge über <code>syscall</code>/<code>svc</code> und Register-Konventionen; <code>glibc</code> bzw. <code>musl</code> kapseln die Syscall-ABI gegenüber Anwendungen.</p>
         </div>
         <div class="panel">
-          <h2>02 / Scheduling, MM &amp; Isolation</h2>
-          <p>Präemptives Task-Scheduling (EEVDF), virtueller Adressraum mit mehrstufigen Page Tables, TLB, Page Cache und Demand Paging. Isolation über Namespaces (PID, Mount, Net, User) sowie Ressourcenkontingente via <code>cgroups v2</code> und LSMs.</p>
+          <span class="panel-tag">[SCHEDULER · MMU · CGROUPS V2]</span>
+          <h2>02 / Scheduling, Speicher &amp; Isolation</h2>
+          <p>Präemptives Scheduling (EEVDF), virtueller Adressraum mit mehrstufigen Page Tables, TLB, Page Cache und Demand Paging. Prozess- und Ressourcen-Isolation über Namespaces, <code>cgroups v2</code>, Capabilities und LSMs.</p>
         </div>
       </section>
 
@@ -236,12 +305,14 @@
 
       <section class="grid-2" aria-label="Signal- und Datenverarbeitung">
         <div class="panel">
+          <span class="panel-tag">[IRQ / MSI-X · DMA · ZERO-COPY]</span>
           <h2>03 / Interrupts, DMA &amp; Pipelines</h2>
-          <p>Asynchrone Hardware-Signale (IRQ/MSI-X) trennen Top-Half-Handler von verzögerter Bottom-Half-Arbeit (SoftIRQs, Workqueues). Massendaten fließen über Direct Memory Access (DMA) und Ringpuffer unter Vermeidung unnötiger Userspace-Kopien (Zero-Copy, <code>io_uring</code>).</p>
+          <p>Asynchrone Hardware-Interrupts (IRQ/MSI-X) trennen zeitkritische Top-Half-Handler von SoftIRQs und Workqueues. Nutzdaten fließen per Direct Memory Access (DMA) und Ringpuffern (u. a. Zero-Copy, <code>io_uring</code>).</p>
         </div>
         <div class="panel">
-          <h2>04 / VFS, Block- &amp; Netz-Pfade</h2>
-          <p>Das Virtual File System (VFS) abstrahiert Inodes, Dentries und Mounts über einheitliche Operationen. Block- und Netzwerk-Stacks arbeiten mit asynchronen Queues, Congestion Control und Socket-Buffern (<code>sk_buff</code>).</p>
+          <span class="panel-tag">[VFS · BLOCK · NET (SK_BUFF)]</span>
+          <h2>04 / VFS, Block- &amp; Netzwerkpfade</h2>
+          <p>Das Virtual File System (VFS) abstrahiert Inodes, Dentries und Mount-Bäume über einheitliche Operationen. Block- und Netz-Stacks arbeiten mit Queues, Congestion Control, Socket-Buffern (<code>sk_buff</code>) und Pseudo-FS (<code>procfs</code>, <code>sysfs</code>).</p>
         </div>
       </section>
 
@@ -251,47 +322,50 @@
 
       <section class="grid-2" aria-label="Technologische Konzepte hinter Rechner-Bestandteilen">
         <div class="panel">
-          <h2>05 / CPU, Cache-Kohärenz &amp; MMU</h2>
-          <p>Superskalare Pipelines, Out-of-Order-Execution, Branch Prediction und L1/L2/L3-Caches mit MESI/MOESI-Kohärenzprotokollen. Die MMU übersetzt virtuelle in physische Adressen; NUMA-Topologien bestimmen Latenz und Speicherbandbreite.</p>
+          <span class="panel-tag">[CPU · CACHE-KOHÄRENZ · MMU]</span>
+          <h2>05 / Prozessor, Caches &amp; MMU</h2>
+          <p>Superskalare Pipelines, Out-of-Order-Execution, Branch Prediction sowie L1/L2/L3-Caches mit MESI/MOESI-Kohärenz. Die MMU übersetzt virtuelle in physische Adressen; NUMA-Knoten prägen Latenz und Speicherbandbreite.</p>
         </div>
         <div class="panel">
-          <h2>06 / Busse, NVM &amp; Flüchtiger Speicher</h2>
-          <p>Punkt-zu-Punkt-Links wie PCIe (SerDes, Lanes, TLP-Routing) verbinden Host-Controller, NVMe-SSDs (Queues, Flash Translation Layer, Wear Leveling) und NICs, während DRAM über Refresh-Zyklen und Speicherkanäle angebunden ist.</p>
+          <span class="panel-tag">[PCIe · NVMe · DRAM]</span>
+          <h2>06 / Busse, NVM &amp; Arbeitsspeicher</h2>
+          <p>Serielle Punkt-zu-Punkt-Links (PCIe, Lanes, TLPs) verbinden Host-Controller, NVMe-Speicher (Queues, Flash Translation Layer, Wear Leveling) und NICs, während DRAM über Speicherkanäle und Refresh-Zyklen angebunden ist.</p>
         </div>
       </section>
 
       <p class="cmd">
-        <span class="user">sys@l4x9k1</span><span class="sep">:</span><span class="dir">~/refs</span><span class="sep">$</span> cat ./cross-references.map
+        <span class="user">sys@l4x9k1</span><span class="sep">:</span><span class="dir">~/refs</span><span class="sep">$</span> cat ./references.map
       </p>
 
-      <table class="ref-table" aria-label="Referenzen und Einordnung im Raum l4x9k1">
+      <table class="ref-table" aria-label="Referenzen zu Standards, Literatur und Räumen">
         <thead>
           <tr>
-            <th>Themenfeld</th>
-            <th>Raum-Pfad</th>
-            <th>System- &amp; Literaturbezug</th>
+            <th>Bereich</th>
+            <th>Referenz / Standard</th>
+            <th>Zuordnung im Raum</th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <td>Kern &amp; Subsysteme</td>
+            <td>Kernel &amp; ABI</td>
+            <td>Linux Kernel Documentation (<code>kernel.org</code>), POSIX / System V ABI, Love / Tanenbaum</td>
             <td><code>/kernel/</code></td>
-            <td>Linux Kernel Documentation (<code>kernel.org</code>), POSIX / System V Syscall-ABI, Tanenbaum / Love (Linux Kernel Development)</td>
           </tr>
           <tr>
-            <td>Paket- &amp; Init-Ökosysteme</td>
-            <td><code>/debian/</code>, <code>/redhat/</code>, <code>/arch/</code>, <code>/andere/</code></td>
-            <td>Filesystem Hierarchy Standard (FHS), Init-Systeme (<code>systemd</code>, OpenRC, runit), Paketgraphen &amp; Release-Modelle</td>
+            <td>Netz &amp; Protokolle</td>
+            <td>IETF RFCs (u. a. <code>RFC 1122</code> Host Requirements / Schichten, <code>RFC 3439</code> Architekturprinzipien)</td>
+            <td>Netzwerk- &amp; Socket-Pfad</td>
           </tr>
           <tr>
             <td>Rechnerarchitektur</td>
-            <td><code>~/hardware</code></td>
-            <td>Hennessy &amp; Patterson (Computer Architecture), PCI Express / NVMe / IEEE 754 &amp; Speicherhierarchie</td>
+            <td>Hennessy &amp; Patterson (Computer Architecture), PCIe / NVMe / IEEE 754 / FHS</td>
+            <td>Hardware- &amp; Distro-Räume</td>
           </tr>
         </tbody>
       </table>
 
       <nav class="doors" aria-label="Räume im Projekt">
+        <a href="/">/ (Start)</a>
         <a href="/kernel/">/kernel/</a>
         <a href="/debian/">/debian/</a>
         <a href="/redhat/">/redhat/</a>
@@ -302,8 +376,7 @@
 
     <footer>
       <span>modus: akademisch-technisch · js: off · cookies: none</span>
-      <span><a href="/">← cd ~</a></span>
-      <span><a href="/">← cd ~</a> · <a href="/impressum">impressum</a></span>
+      <span><a href="/">startseite (/)</a> · <a href="/impressum">impressum</a></span>
     </footer>
   </article>
 </body>
