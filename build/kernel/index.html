@@ -4,25 +4,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <title>~/l4x9k1/kernel — Schichtenmodell &amp; Kern</title>
+  <title>~/l4x9k1 — Abenteuer im Maschinenraum</title>
   <style>
     :root {
       --bg-outer: #090c10;
-      --glow-a: rgba(63, 185, 80, 0.10);
-      --glow-b: rgba(88, 166, 255, 0.08);
-      --win-bg: rgba(16, 21, 27, 0.84);
-      --win-header: rgba(24, 31, 39, 0.90);
-      --win-border: rgba(139, 148, 158, 0.24);
-      --fg: #d9e2ec;
-      --muted: #7f8d9b;
-      --prompt: #56d364;
-      --path: #79c0ff;
-      --layer-0: rgba(24, 44, 36, 0.92);
-      --layer-0-border: rgba(86, 211, 100, 0.55);
-      --layer-1: rgba(22, 34, 48, 0.92);
-      --layer-1-border: rgba(121, 192, 255, 0.48);
-      --layer-2: rgba(15, 20, 26, 0.92);
-      --layer-2-border: rgba(139, 148, 158, 0.36);
+      --glow-a: rgba(86, 211, 100, 0.12);
+      --glow-b: rgba(121, 192, 255, 0.10);
+      --win-bg: rgba(16, 21, 27, 0.86);
+      --win-header: rgba(24, 31, 39, 0.92);
+      --win-border: rgba(139, 148, 158, 0.25);
+      --fg: #e6edf3;
+      --muted: #8b949e;
+      --green: #56d364;
+      --blue: #79c0ff;
+      --amber: #f2cc60;
+      --pink: #f28585;
     }
 
     * { box-sizing: border-box; }
@@ -30,7 +26,7 @@
     body {
       margin: 0;
       min-height: 100vh;
-      padding: 2.5rem 1.25rem;
+      padding: 2rem 1.25rem;
       background-color: var(--bg-outer);
       background-image:
         radial-gradient(circle at 18% 12%, var(--glow-a), transparent 40%),
@@ -38,16 +34,16 @@
       color: var(--fg);
       font-family: ui-monospace, "Cascadia Code", "JetBrains Mono", "Liberation Mono", Menlo, Monaco, Consolas, monospace;
       font-size: 0.92rem;
-      line-height: 1.65;
+      line-height: 1.6;
     }
 
     .terminal-window {
-      max-width: 960px;
+      max-width: 920px;
       margin: 0 auto;
       background: var(--win-bg);
       border: 1px solid var(--win-border);
       border-radius: 12px;
-      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.58);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       overflow: hidden;
@@ -57,113 +53,177 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0.72rem 1.1rem;
+      padding: 0.7rem 1.1rem;
       background: var(--win-header);
       border-bottom: 1px solid var(--win-border);
       font-size: 0.78rem;
       color: var(--muted);
     }
 
-    .window-dots {
-      display: flex;
-      gap: 0.45rem;
-    }
-
+    .window-dots { display: flex; gap: 0.45rem; }
     .dot {
       width: 10px;
       height: 10px;
       border-radius: 50%;
       background: rgba(139, 148, 158, 0.35);
-      border: 1px solid rgba(255, 255, 255, 0.08);
     }
+    .dot.active { background: var(--green); }
 
-    .dot.active { background: rgba(86, 211, 100, 0.55); }
-
-    .screen {
-      padding: 2rem 1.85rem 1.65rem;
-    }
+    .screen { padding: 1.8rem 1.7rem 1.5rem; }
 
     .cmd {
-      margin: 0 0 1rem;
-      font-size: 0.9rem;
-      word-break: break-word;
+      margin: 0 0 0.85rem;
+      font-size: 0.92rem;
     }
-
-    .cmd .user { color: var(--prompt); }
+    .cmd .user { color: var(--green); }
     .cmd .sep { color: var(--muted); }
-    .cmd .dir { color: var(--path); }
+    .cmd .dir { color: var(--blue); }
 
-    .intro {
-      margin: 0 0 1.6rem;
-      padding-left: 1rem;
-      border-left: 2px solid var(--layer-0-border);
-      color: var(--muted);
-      max-width: 74ch;
+    .cursor {
+      display: inline-block;
+      width: 0.52em;
+      height: 1.05em;
+      vertical-align: text-bottom;
+      margin-left: 0.25rem;
+      background: var(--green);
+      animation: blink 1.1s steps(1, end) infinite;
     }
+    @keyframes blink { 0%, 50% { opacity: 1; } 50.01%, 100% { opacity: 0; } }
 
-    .stack {
-      display: flex;
-      flex-direction: column;
-      gap: 0.65rem;
-      margin: 1rem 0 1.9rem;
-    }
-
-    .layer {
-      padding: 1rem 1.15rem;
-      border-radius: 8px;
-      border: 1px solid var(--win-border);
-    }
-
-    .layer-2 { background: var(--layer-2); border-left: 3px solid var(--layer-2-border); }
-    .layer-1 { background: var(--layer-1); border-left: 3px solid var(--layer-1-border); }
-    .layer-0 { background: var(--layer-0); border-left: 3px solid var(--layer-0-border); }
-
-    .layer-head {
-      display: flex;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-      margin: 0 0 0.35rem;
-      font-size: 0.85rem;
-      font-weight: 600;
+    .tagline {
+      margin: 0 0 1.5rem;
+      font-size: 1rem;
       color: var(--fg);
     }
 
-    .layer-tag {
-      font-size: 0.76rem;
-      font-weight: 400;
+    /* Kleines Ingame: Datenreise durch die 3 Schichten */
+    .game-box {
+      margin: 0 0 1.9rem;
+      padding: 1.15rem 1.2rem;
+      background: rgba(9, 12, 16, 0.68);
+      border: 1px solid rgba(242, 204, 96, 0.32);
+      border-radius: 10px;
+    }
+
+    .game-title {
+      margin: 0 0 0.65rem;
+      font-size: 0.84rem;
+      color: var(--amber);
+      letter-spacing: 0.04em;
+    }
+
+    .layer-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    details.layer {
+      border-radius: 8px;
+      border: 1px solid var(--win-border);
+      background: rgba(22, 29, 37, 0.72);
+      overflow: hidden;
+    }
+
+    details.layer[open] {
+      border-color: var(--blue);
+      box-shadow: 0 0 18px rgba(121, 192, 255, 0.12);
+    }
+
+    details.layer.core[open] {
+      border-color: var(--green);
+      box-shadow: 0 0 18px rgba(86, 211, 100, 0.14);
+    }
+
+    details.layer summary {
+      padding: 0.75rem 1rem;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.88rem;
+      color: var(--fg);
+    }
+
+    details.layer summary::-webkit-details-marker { display: none; }
+
+    .badge {
+      font-size: 0.74rem;
+      padding: 0.15rem 0.5rem;
+      border-radius: 4px;
+      background: rgba(139, 148, 158, 0.16);
       color: var(--muted);
     }
 
-    .layer p {
-      margin: 0;
-      font-size: 0.83rem;
+    details.layer.core .badge {
+      background: rgba(86, 211, 100, 0.16);
+      color: var(--green);
+    }
+
+    .layer-body {
+      padding: 0.6rem 1rem 0.85rem;
+      border-top: 1px dashed rgba(139, 148, 158, 0.22);
+      font-size: 0.84rem;
       color: var(--muted);
     }
 
-    .grid {
+    .flow-arrow {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--blue);
+      line-height: 1;
+      opacity: 0.8;
+    }
+
+    /* Klickbarer Mini-Stammbaum / Türen */
+    .doors {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 0.95rem;
-      margin: 1rem 0 1.6rem;
+      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+      gap: 0.75rem;
+      margin: 0.9rem 0 0.5rem;
     }
 
-    .card {
-      padding: 0.95rem 1.05rem;
-      background: rgba(9, 12, 16, 0.45);
+    .door {
+      display: block;
+      padding: 0.85rem 0.95rem;
+      background: rgba(9, 12, 16, 0.55);
       border: 1px solid var(--win-border);
       border-radius: 8px;
+      color: var(--fg);
+      text-decoration: none;
+      transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
     }
 
-    .card h2 {
-      margin: 0 0 0.35rem;
-      font-size: 0.85rem;
-      color: var(--path);
+    .door:hover {
+      transform: translateY(-2px);
+      border-color: var(--blue);
+      background: rgba(121, 192, 255, 0.10);
     }
 
-    .card p {
-      margin: 0;
-      font-size: 0.81rem;
+    .door.root {
+      border-color: rgba(86, 211, 100, 0.45);
+    }
+
+    .door.root:hover {
+      border-color: var(--green);
+      background: rgba(86, 211, 100, 0.12);
+    }
+
+    .door-path {
+      display: block;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--blue);
+      margin-bottom: 0.2rem;
+    }
+
+    .door.root .door-path { color: var(--green); }
+
+    .door-desc {
+      display: block;
+      font-size: 0.76rem;
       color: var(--muted);
     }
 
@@ -173,26 +233,23 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 0.75rem;
-      padding: 0.85rem 1.85rem;
+      padding: 0.85rem 1.7rem;
       border-top: 1px solid var(--win-border);
-      background: rgba(9, 12, 16, 0.38);
+      background: rgba(9, 12, 16, 0.42);
       font-size: 0.78rem;
       color: var(--muted);
     }
 
     footer a {
-      color: var(--path);
+      color: var(--blue);
       text-decoration: none;
     }
-
-    footer a:hover {
-      text-decoration: underline;
-    }
+    footer a:hover { text-decoration: underline; }
 
     @media (max-width: 600px) {
-      body { padding: 1.25rem 0.75rem; }
-      .screen { padding: 1.35rem 1.15rem; }
-      footer { padding: 0.8rem 1.15rem; }
+      body { padding: 1.2rem 0.7rem; }
+      .screen { padding: 1.25rem 1rem; }
+      footer { padding: 0.75rem 1rem; }
     }
   </style>
 </head>
@@ -204,76 +261,90 @@
         <span class="dot"></span>
         <span class="dot"></span>
       </div>
-      <span>l4x9k1 — ~/kernel</span>
-      <span>utf-8 · no-js</span>
+      <span>l4x9k1 — ~/start</span>
+      <span>no-js · just curiosity</span>
     </header>
 
     <main class="screen">
       <p class="cmd">
-        <span class="user">raum@l4x9k1</span><span class="sep">:</span><span class="dir">~/kernel</span><span class="sep">$</span> cat ./layers.txt
+        <span class="user">entdecker@l4x9k1</span><span class="sep">:</span><span class="dir">~</span><span class="sep">$</span> ./start-abenteuer<span class="cursor" aria-hidden="true"></span>
       </p>
 
-      <p class="intro">
-        Bevor man Distributionen vergleicht, hilft ein klares Schichtenbild von oben nach unten: Was läuft als Anwendung im Userspace, wo binden Treiber die Hardware an – und was bildet den eigentlichen Kern auf <code>kernel.org</code>?
+      <p class="tagline">
+        Ein Computer hat einen geheimen Maschinenraum. Klicke die 3 Türen der Reihe nach auf und begleite ein Datenpaket auf seiner Reise!
       </p>
 
-      <section class="stack" aria-label="Schichtenmodell von Userspace bis Kernel">
-        <div class="layer layer-2">
-          <div class="layer-head">
-            <span>Layer 2 · Userspace &amp; Anwendungsschicht</span>
-            <span class="layer-tag">distro-abhängig</span>
-          </div>
-          <p>Shells, GNU-Tools oder BusyBox/musl, Init-System (z. B. systemd, OpenRC), Paketmanager (apt, dnf, pacman), Dienste und Desktop. Hier entstehen die sichtbaren Unterschiede zwischen den Familien.</p>
-        </div>
+      <section class="game-box" aria-label="Mini-Spiel: Datenfluss durch die drei Schichten">
+        <p class="game-title">MINI-QUEST :: Begleite das Signal „Hallo!“ von oben nach unten</p>
 
-        <div class="layer layer-1">
-          <div class="layer-head">
-            <span>Layer 1 · Treiber- &amp; Subsystem-Schicht</span>
-            <span class="layer-tag">Kernel-Module (.ko) / ABI</span>
-          </div>
-          <p>PCIe, USB, Blockgeräte/NVMe, Netzwerk-Chips, Grafik (DRM/KMS), VFS sowie die Systemaufruf-Schnittstelle (Syscalls), über die der Userspace mit dem Kern spricht.</p>
-        </div>
+        <div class="layer-stack">
+          <details class="layer">
+            <summary>
+              <span>[1] Die Bühne (Was du siehst)</span>
+              <span class="badge">Klick zum Öffnen</span>
+            </summary>
+            <div class="layer-body">
+              Du drückst eine Taste oder öffnest ein Spiel. Dein Signal startet hier – schick es einen Stock tiefer zur Übersetzer-Brücke!
+            </div>
+          </details>
 
-        <div class="layer layer-0">
-          <div class="layer-head">
-            <span>Layer 0 · Kernel-Kern (kernel.org)</span>
-            <span class="layer-tag">Hardware-nah · Low</span>
-          </div>
-          <p>Prozess- &amp; Thread-Scheduling, Speicherverwaltung (MM), Interrupt-Handling, Netzwerk-Stack sowie Isolation und Sicherheitsmechanismen (Namespaces, cgroups, Capabilities, LSM).</p>
+          <div class="flow-arrow" aria-hidden="true">↓ Daten fließen weiter ↓</div>
+
+          <details class="layer">
+            <summary>
+              <span>[2] Die Boten &amp; Kabel (Treiber)</span>
+              <span class="badge">Klick zum Öffnen</span>
+            </summary>
+            <div class="layer-body">
+              Hier warten schnelle Boten für Tastatur, Bildschirm, Sound und WLAN. Sie übersetzen dein Signal so, dass der Motor es versteht – ab nach unten!
+            </div>
+          </details>
+
+          <div class="flow-arrow" aria-hidden="true">↓ Daten erreichen den Kern ↓</div>
+
+          <details class="layer core">
+            <summary>
+              <span>[3] Der Maschinenraum (Kernel)</span>
+              <span class="badge">Ziel erreicht</span>
+            </summary>
+            <div class="layer-body">
+              Geschafft! Hier entscheidet der Chef-Motor, wer Rechenzeit bekommt und wo alles gespeichert wird. Danach schickt er die Antwort blitzschnell denselben Weg wieder nach oben.
+            </div>
+          </details>
         </div>
       </section>
 
       <p class="cmd">
-        <span class="user">raum@l4x9k1</span><span class="sep">:</span><span class="dir">~/kernel</span><span class="sep">$</span> ls -1 ./subsystems/
+        <span class="user">entdecker@l4x9k1</span><span class="sep">:</span><span class="dir">~</span><span class="sep">$</span> ls ./tueren/
       </p>
 
-      <section class="grid">
-        <div class="card">
-          <h2>01 / Scheduler &amp; Tasks</h2>
-          <p>Verwaltet Prozesse, Threads, Prioritäten und CPU-Zeit über alle Kerne hinweg.</p>
-        </div>
-        <div class="card">
-          <h2>02 / Speicher (MM)</h2>
-          <p>Virtueller Adressraum, Page Tables, Page Cache, Swap und Trennung zwischen Prozessen.</p>
-        </div>
-        <div class="card">
-          <h2>03 / VFS &amp; Dateisysteme</h2>
-          <p>Einheitliche Schnittstelle für ext4, xfs, btrfs, overlayfs sowie /proc, /sys und tmpfs.</p>
-        </div>
-        <div class="card">
-          <h2>04 / Isolation &amp; Sicherheit</h2>
-          <p>Namespaces, cgroups, Capabilities und LSMs (z. B. AppArmor, SELinux) im Kern.</p>
-        </div>
-      </section>
-
-      <p class="intro" style="margin-bottom: 0;">
-        <strong>Brücke zur Dateisystem-Hierarchie (/):</strong> Pfade wie <code>/proc</code>, <code>/sys</code> und <code>/dev</code> spiegeln Layer 0 und 1 direkt in Dateiform wider – während <code>/etc</code>, <code>/var</code> und <code>/usr</code> Konventionen aus Layer 2 sind.
-      </p>
+      <nav class="doors" aria-label="Räume im Projekt">
+        <a class="door root" href="/kernel/">
+          <span class="door-path">/kernel/</span>
+          <span class="door-desc">Der Motor dahinter</span>
+        </a>
+        <a class="door" href="/debian/">
+          <span class="door-path">/debian/</span>
+          <span class="door-desc">Stabil &amp; bekannt</span>
+        </a>
+        <a class="door" href="/redhat/">
+          <span class="door-path">/redhat/</span>
+          <span class="door-desc">Große Firmen &amp; Server</span>
+        </a>
+        <a class="door" href="/arch/">
+          <span class="door-path">/arch/</span>
+          <span class="door-desc">Selber bauen</span>
+        </a>
+        <a class="door" href="/andere/">
+          <span class="door-path">/andere/</span>
+          <span class="door-desc">Eigene Wege</span>
+        </a>
+      </nav>
     </main>
 
     <footer>
       <span>status: ok · js: off · cookies: none</span>
-      <span><a href="/">← cd ~</a> · <a href="/impressum">impressum</a></span>
+      <span><a href="/impressum">impressum</a></span>
     </footer>
   </article>
 </body>
