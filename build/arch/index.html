@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>~/l4x9k1/arch — Arch-Linie</title>
+  <style>
+
+    :root {
+      --bg-outer:#090c10; --glow-a:rgba(63,185,80,.10); --glow-b:rgba(88,166,255,.08);
+      --win-bg:rgba(16,21,27,.84); --win-header:rgba(24,31,39,.90); --win-border:rgba(139,148,158,.24);
+      --fg:#d9e2ec; --muted:#7f8d9b; --prompt:#56d364; --path:#79c0ff; --accent-soft:rgba(121,192,255,.12);
+    }
+    * { box-sizing:border-box; }
+    body {
+      margin:0; min-height:100vh; padding:2.5rem 1.25rem; background-color:var(--bg-outer);
+      background-image:radial-gradient(circle at 18% 12%,var(--glow-a),transparent 40%),radial-gradient(circle at 82% 88%,var(--glow-b),transparent 42%);
+      color:var(--fg); font-family:ui-monospace,"Cascadia Code","JetBrains Mono","Liberation Mono",Menlo,Monaco,Consolas,monospace;
+      font-size:.92rem; line-height:1.65;
+    }
+    .terminal-window { max-width:860px; margin:0 auto; background:var(--win-bg); border:1px solid var(--win-border); border-radius:12px; box-shadow:0 24px 64px rgba(0,0,0,.55); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); overflow:hidden; }
+    .titlebar { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:.72rem 1.1rem; background:var(--win-header); border-bottom:1px solid var(--win-border); font-size:.78rem; color:var(--muted); }
+    .window-dots { display:flex; gap:.45rem; }
+    .dot { width:10px; height:10px; border-radius:50%; background:rgba(139,148,158,.35); border:1px solid rgba(255,255,255,.08); }
+    .dot.active { background:rgba(86,211,100,.55); }
+    .screen { padding:2rem 1.85rem 1.65rem; }
+    .cmd { margin:0 0 1.1rem; font-size:.9rem; word-break:break-word; }
+    .cmd .user { color:var(--prompt); } .cmd .sep { color:var(--muted); } .cmd .dir { color:var(--path); }
+    .cursor { display:inline-block; width:.52em; height:1.05em; vertical-align:text-bottom; margin-left:.25rem; background:var(--prompt); animation:blink 1.15s steps(1,end) infinite; }
+    @keyframes blink { 0%,50% {opacity:1} 50.01%,100% {opacity:0} }
+    .intro { margin:0 0 1.6rem; padding-left:1rem; border-left:2px solid rgba(121,192,255,.42); color:var(--muted); max-width:76ch; }
+    h1,h2 { font-weight:600; }
+    h1 { margin:0 0 .75rem; font-size:1.18rem; color:var(--path); }
+    h2 { margin:1.5rem 0 .55rem; font-size:.95rem; color:var(--path); }
+    p { margin:.45rem 0 .9rem; }
+    .panel { margin:1rem 0; padding:1rem 1.15rem; background:rgba(9,12,16,.52); border:1px solid var(--win-border); border-left:2px solid rgba(121,192,255,.45); border-radius:8px; }
+    .panel p:last-child { margin-bottom:0; }
+    .meta { color:var(--muted); font-size:.84rem; }
+    ul { margin:.5rem 0 1rem; padding-left:1.5rem; }
+    li { margin:.28rem 0; }
+    code { color:#b7d7f5; }
+    a { color:var(--path); text-decoration:none; } a:hover { text-decoration:underline; }
+    .command-output { margin:.6rem 0 1.25rem; padding:.9rem 1rem; background:rgba(9,12,16,.48); border:1px solid var(--win-border); border-radius:8px; color:var(--muted); }
+    footer { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.75rem; padding:.85rem 1.85rem; border-top:1px solid var(--win-border); background:rgba(9,12,16,.38); font-size:.78rem; color:var(--muted); }
+    footer a { color:var(--path); }
+    @media(max-width:600px) { body { padding:1.25rem .75rem; } .screen { padding:1.35rem 1.15rem; } footer { padding:.8rem 1.15rem; } .titlebar { flex-wrap:wrap; } }
+
+  </style>
+</head>
+<body>
+  <article class="terminal-window">
+    <header class="titlebar">
+      <div class="window-dots" aria-hidden="true">
+        <span class="dot active"></span><span class="dot"></span><span class="dot"></span>
+      </div>
+      <span>l4x9k1 — ~/arch</span>
+      <span>utf-8 · no-js</span>
+    </header>
+    <main class="screen">
+      <p class="cmd"><span class="user">raum@l4x9k1</span><span class="sep">:</span><span class="dir">~/arch</span><span class="sep">$</span> pacman -Ss linux<span class="cursor" aria-hidden="true"></span></p>
+      <h1>Arch und Rolling Release</h1>
+      <p class="intro">Arch Linux folgt einem Rolling-Release-Modell: Das installierte System wird fortlaufend aktualisiert, statt regelmäßig durch eine neue Hauptversion ersetzt zu werden.</p>
+      <section class="panel">
+          <h2>Technische Merkmale</h2>
+          <ul>
+            <li>Paketverwaltung: <code>pacman</code></li>
+            <li>Paketformat: Arch-Pakete im eigenen Repository-Format</li>
+            <li>Rolling Release mit fortlaufend gepflegten Paketständen</li>
+            <li>Das Arch User Repository (AUR) ergänzt die offiziellen Paketquellen durch Community-Buildrezepte.</li>
+          </ul>
+        </section>
+      <section class="panel">
+          <h2>Wichtige Systeme</h2>
+          <ul>
+            <li>Arch Linux – schlanke, eigenständig konfigurierte Basis</li>
+            <li>EndeavourOS – Arch-basierte Distribution mit installationsfreundlichem Einstieg</li>
+            <li>Manjaro – Arch-basiert, mit eigenen Paket-Repositories und zeitlich versetzten Paketständen</li>
+          </ul>
+        </section>
+      <section class="panel">
+          <h2>Einordnung</h2>
+          <ul>
+            <li>Arch-Ableger unterscheiden sich deutlich in Installer, Voreinstellungen, Repository-Politik und Update-Verhalten.</li>
+          </ul>
+        </section>
+      <div class="command-output"><span class="user">raum@l4x9k1</span><span class="sep">:</span><span class="dir">~/arch</span><span class="sep">$</span> echo "$NOTE"<br>Typische Werkzeuge: pacman, makepkg und bei AUR-Nutzung entsprechende Helfer.</div>
+      <p class="cmd"><span class="user">raum@l4x9k1</span><span class="sep">:</span><span class="dir">~</span><span class="sep">$</span> cd ~</p>
+    </main>
+    <footer>
+      <span>status: ok · js: off · cookies: none</span>
+      <span><a href="/">← cd ~</a> · <a href="/impressum">impressum</a></span>
+    </footer>
+  </article>
+</body>
+</html>
