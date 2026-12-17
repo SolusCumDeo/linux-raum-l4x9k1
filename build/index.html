@@ -17,13 +17,7 @@
       --muted: #7f8d9b;
       --prompt: #56d364;
       --path: #79c0ff;
-      --line: rgba(121, 192, 255, 0.48);
-      --node-bg: rgba(22, 29, 37, 0.95);
-      --node-border: rgba(121, 192, 255, 0.38);
-      --node-root-bg: rgba(24, 44, 36, 0.92);
-      --node-root-border: rgba(86, 211, 100, 0.65);
-      --node-sub-bg: rgba(15, 20, 26, 0.92);
-      --node-sub-border: rgba(139, 148, 158, 0.32);
+      --accent-soft: rgba(121, 192, 255, 0.12);
     }
 
     * { box-sizing: border-box; }
@@ -85,7 +79,7 @@
     }
 
     .cmd {
-      margin: 0 0 1.1rem;
+      margin: 0 0 1rem;
       font-size: 0.9rem;
       word-break: break-word;
     }
@@ -94,16 +88,31 @@
     .cmd .sep { color: var(--muted); }
     .cmd .dir { color: var(--path); }
 
+    .cursor {
+      display: inline-block;
+      width: 0.52em;
+      height: 1.05em;
+      vertical-align: text-bottom;
+      margin-left: 0.25rem;
+      background: var(--prompt);
+      animation: blink 1.15s steps(1, end) infinite;
+    }
+
+    @keyframes blink {
+      0%, 50% { opacity: 1; }
+      50.01%, 100% { opacity: 0; }
+    }
+
     .intro {
-      margin: 0 0 1.8rem;
+      margin: 0 0 1.65rem;
       padding-left: 1rem;
-      border-left: 2px solid var(--node-border);
+      border-left: 2px solid rgba(121, 192, 255, 0.42);
       color: var(--muted);
-      max-width: 72ch;
+      max-width: 74ch;
     }
 
     .tree-box {
-      margin: 1.25rem 0 2rem;
+      margin: 1.1rem 0 1.85rem;
       padding: 1.25rem 1rem;
       background: rgba(9, 12, 16, 0.65);
       border: 1px solid var(--win-border);
@@ -118,30 +127,88 @@
       height: auto;
     }
 
-    .notes {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 1rem;
-      margin: 1.5rem 0 0.5rem;
+    .svg-link rect {
+      transition: fill 0.18s ease, stroke 0.18s ease;
     }
 
-    .note {
+    .svg-link:hover rect {
+      fill: rgba(36, 52, 68, 0.96);
+      stroke: #79c0ff;
+    }
+
+    .svg-link.root:hover rect {
+      fill: rgba(29, 58, 44, 0.96);
+      stroke: #56d364;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.95rem;
+      margin: 1.25rem 0 1.6rem;
+    }
+
+    .card-link {
+      display: block;
       padding: 0.95rem 1.05rem;
       background: rgba(9, 12, 16, 0.45);
       border: 1px solid var(--win-border);
       border-radius: 8px;
+      color: inherit;
+      text-decoration: none;
+      transition: border-color 0.18s ease, background 0.18s ease, transform 0.18s ease;
     }
 
-    .note-title {
-      margin: 0 0 0.35rem;
-      font-size: 0.84rem;
+    .card-link:hover {
+      border-color: var(--path);
+      background: var(--accent-soft);
+      transform: translateY(-2px);
+    }
+
+    .card-title {
+      margin: 0 0 0.3rem;
+      font-size: 0.85rem;
       color: var(--path);
     }
 
-    .note p {
+    .card-link p {
       margin: 0;
-      font-size: 0.82rem;
+      font-size: 0.81rem;
       color: var(--muted);
+    }
+
+    details {
+      margin: 0.75rem 0;
+      border: 1px solid var(--win-border);
+      border-radius: 8px;
+      background: rgba(9, 12, 16, 0.42);
+      overflow: hidden;
+    }
+
+    summary {
+      padding: 0.72rem 1rem;
+      cursor: pointer;
+      font-size: 0.85rem;
+      color: var(--fg);
+      list-style: none;
+    }
+
+    summary::-webkit-details-marker { display: none; }
+
+    summary::before {
+      content: "▸ ";
+      color: var(--prompt);
+    }
+
+    details[open] summary::before {
+      content: "▾ ";
+    }
+
+    .details-body {
+      padding: 0.1rem 1rem 0.95rem 1.75rem;
+      font-size: 0.83rem;
+      color: var(--muted);
+      border-top: 1px solid rgba(139, 148, 158, 0.16);
     }
 
     footer {
@@ -187,15 +254,15 @@
 
     <main class="screen">
       <p class="cmd">
-        <span class="user">raum@l4x9k1</span><span class="sep">:</span><span class="dir">~/kernel</span><span class="sep">$</span> tree --depth=3 --families
+        <span class="user">raum@l4x9k1</span><span class="sep">:</span><span class="dir">~/kernel</span><span class="sep">$</span> tree --depth=3 --clickable<span class="cursor" aria-hidden="true"></span>
       </p>
 
       <p class="intro">
-        Ein gemeinsamer Kern, vier große Entwicklungslinien. Von unten nach oben gelesen zeigt das Schema, wie Distributionen auf dem Kernel aufbauen und sich als Upstream und Downstream verzweigen.
+        Ein gemeinsamer Kern, vier große Entwicklungslinien. Klicke im Baum oder in den Verzeichnis-Karten auf einen Knoten, um den jeweiligen Raum zu öffnen – von unten nach oben (Low → High).
       </p>
 
       <div class="tree-box">
-        <svg viewBox="0 0 880 410" role="img" aria-label="Baumschema der großen Distributionsfamilien ausgehend vom Kernel">
+        <svg viewBox="0 0 880 410" role="img" aria-label="Klickbares Baumschema der Distributionsfamilien ausgehend vom Kernel">
           <g stroke="rgba(121, 192, 255, 0.45)" stroke-width="1.6" fill="none">
             <path d="M440,62 L440,94 L125,94 L125,130" />
             <path d="M440,94 L345,94 L345,130" />
@@ -212,74 +279,99 @@
             <path d="M755,264 L755,320" />
           </g>
 
-          <g>
+          <a class="svg-link root" href="/kernel">
             <rect x="330" y="18" width="220" height="44" rx="7" fill="rgba(24, 44, 36, 0.92)" stroke="rgba(86, 211, 100, 0.65)" stroke-width="1.5"/>
             <text x="440" y="45" text-anchor="middle" fill="#d9e2ec" font-size="13" font-weight="600">/kernel (kernel.org)</text>
-          </g>
+          </a>
 
           <g font-size="12.5" font-weight="600" text-anchor="middle" fill="#d9e2ec">
-            <rect x="42" y="130" width="166" height="44" rx="6" fill="rgba(22, 29, 37, 0.95)" stroke="rgba(121, 192, 255, 0.48)"/>
-            <text x="125" y="156">Debian (.deb / apt)</text>
+            <a class="svg-link" href="/distros/debian">
+              <rect x="42" y="130" width="166" height="44" rx="6" fill="rgba(22, 29, 37, 0.95)" stroke="rgba(121, 192, 255, 0.48)"/>
+              <text x="125" y="156">Debian (.deb / apt)</text>
+            </a>
 
-            <rect x="255" y="130" width="180" height="44" rx="6" fill="rgba(22, 29, 37, 0.95)" stroke="rgba(121, 192, 255, 0.48)"/>
-            <text x="345" y="156">Red Hat / Fedora (.rpm)</text>
+            <a class="svg-link" href="/distros/redhat">
+              <rect x="255" y="130" width="180" height="44" rx="6" fill="rgba(22, 29, 37, 0.95)" stroke="rgba(121, 192, 255, 0.48)"/>
+              <text x="345" y="156">Red Hat / Fedora (.rpm)</text>
+            </a>
 
-            <rect x="475" y="130" width="160" height="44" rx="6" fill="rgba(22, 29, 37, 0.95)" stroke="rgba(121, 192, 255, 0.48)"/>
-            <text x="555" y="156">Arch (pacman)</text>
+            <a class="svg-link" href="/distros/arch">
+              <rect x="475" y="130" width="160" height="44" rx="6" fill="rgba(22, 29, 37, 0.95)" stroke="rgba(121, 192, 255, 0.48)"/>
+              <text x="555" y="156">Arch (pacman)</text>
+            </a>
 
-            <rect x="670" y="130" width="170" height="44" rx="6" fill="rgba(22, 29, 37, 0.95)" stroke="rgba(121, 192, 255, 0.48)"/>
-            <text x="755" y="156">Eigenständige Linien</text>
+            <a class="svg-link" href="/distros/andere">
+              <rect x="670" y="130" width="170" height="44" rx="6" fill="rgba(22, 29, 37, 0.95)" stroke="rgba(121, 192, 255, 0.48)"/>
+              <text x="755" y="156">Eigenständige Linien</text>
+            </a>
           </g>
 
           <g font-size="11.5" text-anchor="middle" fill="#b7c4d1">
             <rect x="60" y="220" width="130" height="44" rx="6" fill="rgba(15, 20, 26, 0.92)" stroke="rgba(139, 148, 158, 0.38)"/>
             <text x="125" y="246">Ubuntu</text>
-
             <rect x="16" y="320" width="108" height="42" rx="6" fill="rgba(15, 20, 26, 0.92)" stroke="rgba(139, 148, 158, 0.28)"/>
             <text x="70" y="345">Linux Mint</text>
-
             <rect x="136" y="320" width="98" height="42" rx="6" fill="rgba(15, 20, 26, 0.92)" stroke="rgba(139, 148, 158, 0.28)"/>
             <text x="185" y="345">Pop!_OS</text>
 
             <rect x="265" y="220" width="160" height="44" rx="6" fill="rgba(15, 20, 26, 0.92)" stroke="rgba(139, 148, 158, 0.38)"/>
             <text x="345" y="246">RHEL / CentOS Stream</text>
-
             <rect x="265" y="320" width="160" height="42" rx="6" fill="rgba(15, 20, 26, 0.92)" stroke="rgba(139, 148, 158, 0.28)"/>
             <text x="345" y="345">AlmaLinux / Rocky</text>
 
             <rect x="485" y="220" width="140" height="44" rx="6" fill="rgba(15, 20, 26, 0.92)" stroke="rgba(139, 148, 158, 0.38)"/>
             <text x="555" y="246">EndeavourOS</text>
-
             <rect x="485" y="320" width="140" height="42" rx="6" fill="rgba(15, 20, 26, 0.92)" stroke="rgba(139, 148, 158, 0.28)"/>
             <text x="555" y="345">Manjaro</text>
 
             <rect x="675" y="220" width="160" height="44" rx="6" fill="rgba(15, 20, 26, 0.92)" stroke="rgba(139, 148, 158, 0.38)"/>
             <text x="755" y="246">openSUSE / Slackware</text>
-
             <rect x="675" y="320" width="160" height="42" rx="6" fill="rgba(15, 20, 26, 0.92)" stroke="rgba(139, 148, 158, 0.28)"/>
             <text x="755" y="345">Gentoo / Alpine</text>
           </g>
         </svg>
       </div>
 
-      <p class="cmd" style="margin-top: 1.5rem;">
-        <span class="user">raum@l4x9k1</span><span class="sep">:</span><span class="dir">~/kernel</span><span class="sep">$</span> cat README.short
+      <p class="cmd">
+        <span class="user">raum@l4x9k1</span><span class="sep">:</span><span class="dir">~/kernel</span><span class="sep">$</span> ls -1 ./rooms/
       </p>
 
-      <section class="notes">
-        <div class="note">
-          <h2 class="note-title">01 / kern &amp; system</h2>
-          <p>Der Kernel steuert Hardware, Speicher und Rechte. Eine Distribution bündelt ihn mit Systemtools, Paketverwaltung und Oberfläche.</p>
-        </div>
-        <div class="note">
-          <h2 class="note-title">02 / upstream -&gt; downstream</h2>
-          <p>Änderungen fließen von oben nach unten: Korrekturen aus der Basis erreichen zeitversetzt die jeweiligen Ableger.</p>
-        </div>
-        <div class="note">
-          <h2 class="note-title">03 / nächster schritt</h2>
-          <p>Aufbauend auf diesem Baum folgen Dateisystem-Hierarchie, Zugriffsrechte und der Alltag auf der Shell.</p>
-        </div>
+      <section class="cards">
+        <a class="card-link" href="/kernel">
+          <h2 class="card-title">/kernel</h2>
+          <p>Was in kernel.org steckt (Prozesse, Speicher, Treiber, VFS) und wo Distributionen ansetzen.</p>
+        </a>
+        <a class="card-link" href="/distros/debian">
+          <h2 class="card-title">/distros/debian</h2>
+          <p>.deb / apt, stabile Basis und Ableger wie Ubuntu, Linux Mint und Pop!_OS.</p>
+        </a>
+        <a class="card-link" href="/distros/redhat">
+          <h2 class="card-title">/distros/redhat</h2>
+          <p>.rpm / dnf, Fedora als Upstream sowie RHEL, AlmaLinux und Rocky.</p>
+        </a>
+        <a class="card-link" href="/distros/arch">
+          <h2 class="card-title">/distros/arch</h2>
+          <p>Rolling Release, pacman und vorkonfigurierte Ableger wie EndeavourOS und Manjaro.</p>
+        </a>
+        <a class="card-link" href="/distros/andere">
+          <h2 class="card-title">/distros/andere</h2>
+          <p>Eigenständige Wege mit openSUSE, Slackware, Gentoo und Alpine.</p>
+        </a>
       </section>
+
+      <details>
+        <summary>cat ./kernel.org.short — Was steckt im Kern, was kommt von außen?</summary>
+        <div class="details-body">
+          Im Upstream-Kernel (kernel.org) liegen Prozess-Scheduling, Speicherverwaltung, Gerätetreiber, Netzwerk-Stack, VFS/Dateisysteme und Sicherheitsmechanismen (Namespaces, cgroups, LSM). Init-System (systemd/OpenRC), Paketmanager, Shell-Werkzeuge und das konkrete Verzeichnislayout (/) bringen erst die Distributionen mit.
+        </div>
+      </details>
+
+      <details>
+        <summary>cat ./next.step — Wie geht es nach dem Baum weiter?</summary>
+        <div class="details-body">
+          Sobald der Unterschied zwischen Kernel und Distribution klar ist, folgen die Dateisystem-Hierarchie (/proc, /sys, /etc, /var, /home), Zugriffsrechte und der Alltag auf der Shell.
+        </div>
+      </details>
     </main>
 
     <footer>
