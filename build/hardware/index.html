@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>~/l4x9k1/hardware — User-Mod (Sockel &amp; Bauteile)</title>
+  <style>
+    :root {
+      --bg-outer: #090c10;
+      --glow-a: rgba(63, 185, 80, 0.10);
+      --glow-b: rgba(88, 166, 255, 0.08);
+      --win-bg: rgba(16, 21, 27, 0.84);
+      --win-header: rgba(24, 31, 39, 0.90);
+      --win-border: rgba(139, 148, 158, 0.24);
+      --fg: #d9e2ec;
+      --muted: #7f8d9b;
+      --prompt: #56d364;
+      --path: #79c0ff;
+      --amber: #e3b341;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 2.5rem 1.25rem;
+      background-color: var(--bg-outer);
+      background-image:
+        radial-gradient(circle at 18% 12%, var(--glow-a), transparent 40%),
+        radial-gradient(circle at 82% 88%, var(--glow-b), transparent 42%);
+      color: var(--fg);
+      font-family: ui-monospace, "Cascadia Code", "JetBrains Mono", "Liberation Mono", Menlo, Monaco, Consolas, monospace;
+      font-size: 0.92rem;
+      line-height: 1.65;
+    }
+
+    .terminal-window {
+      max-width: 980px;
+      margin: 0 auto;
+      background: var(--win-bg);
+      border: 1px solid var(--win-border);
+      border-radius: 12px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      overflow: hidden;
+    }
+
+    .titlebar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      padding: 0.72rem 1.1rem;
+      background: var(--win-header);
+      border-bottom: 1px solid var(--win-border);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .title-left {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .window-dots {
+      display: flex;
+      gap: 0.45rem;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(139, 148, 158, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .dot.active { background: rgba(86, 211, 100, 0.55); }
+
+    .top-home {
+      color: var(--path);
+      text-decoration: none;
+    }
+
+    .top-home:hover { text-decoration: underline; }
+
+    .mode-switch {
+      display: inline-flex;
+      border: 1px solid var(--win-border);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .mode-switch a {
+      padding: 0.24rem 0.6rem;
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 0.74rem;
+    }
+
+    .mode-switch a.active {
+      background: rgba(86, 211, 100, 0.16);
+      color: var(--prompt);
+      font-weight: 600;
+    }
+
+    .mode-switch a:hover { color: var(--fg); }
+
+    .screen { padding: 2rem 1.85rem 1.65rem; }
+
+    .cmd {
+      margin: 0 0 1rem;
+      font-size: 0.9rem;
+      word-break: break-word;
+    }
+
+    .cmd .user { color: var(--prompt); }
+    .cmd .sep { color: var(--muted); }
+    .cmd .dir { color: var(--path); }
+
+    .cursor {
+      display: inline-block;
+      width: 0.52em;
+      height: 1.05em;
+      vertical-align: text-bottom;
+      margin-left: 0.25rem;
+      background: var(--prompt);
+      animation: blink 1.15s steps(1, end) infinite;
+    }
+
+    @keyframes blink {
+      0%, 50% { opacity: 1; }
+      50.01%, 100% { opacity: 0; }
+    }
+
+    .intro {
+      margin: 0 0 1.55rem;
+      padding-left: 1rem;
+      border-left: 2px solid rgba(121, 192, 255, 0.42);
+      color: var(--muted);
+      max-width: 76ch;
+    }
+
+    .parts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.85rem;
+      margin: 0 0 1.6rem;
+    }
+
+    .part-card {
+      padding: 0.95rem 1.05rem;
+      background: rgba(9, 12, 16, 0.56);
+      border: 1px solid var(--win-border);
+      border-top: 2px solid var(--path);
+      border-radius: 8px;
+    }
+
+    .part-card.fw { border-top-color: var(--amber); }
+
+    .part-tag {
+      display: block;
+      font-size: 0.7rem;
+      color: var(--path);
+      margin-bottom: 0.25rem;
+    }
+
+    .part-card.fw .part-tag { color: var(--amber); }
+
+    .part-card h2 {
+      margin: 0 0 0.35rem;
+      font-size: 0.86rem;
+      color: var(--fg);
+    }
+
+    .part-card p {
+      margin: 0;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    details {
+      margin: 0.75rem 0;
+      border: 1px solid var(--win-border);
+      border-radius: 8px;
+      background: rgba(9, 12, 16, 0.42);
+      overflow: hidden;
+    }
+
+    summary {
+      padding: 0.72rem 1rem;
+      cursor: pointer;
+      font-size: 0.85rem;
+      color: var(--fg);
+      list-style: none;
+    }
+
+    summary::-webkit-details-marker { display: none; }
+    summary::before { content: "▸ "; color: var(--prompt); }
+    details[open] summary::before { content: "▾ "; }
+
+    .details-body {
+      padding: 0.75rem 1rem 0.95rem 1.75rem;
+      font-size: 0.83rem;
+      color: var(--muted);
+      border-top: 1px solid rgba(139, 148, 158, 0.16);
+    }
+
+    .next-console {
+      margin: 1.4rem 0 0.4rem;
+      padding: 1rem 1.15rem;
+      background: rgba(9, 12, 16, 0.55);
+      border: 1px solid rgba(121, 192, 255, 0.28);
+      border-radius: 8px;
+    }
+
+    .console-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .console-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }
+
+    .nav-btn {
+      display: inline-block;
+      padding: 0.35rem 0.75rem;
+      border: 1px solid var(--win-border);
+      border-radius: 6px;
+      background: rgba(22, 29, 37, 0.6);
+      color: var(--path);
+      text-decoration: none;
+      font-size: 0.8rem;
+      transition: background 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+    }
+
+    .nav-btn:hover {
+      border-color: var(--path);
+      background: rgba(121, 192, 255, 0.12);
+      transform: translateY(-1px);
+    }
+
+    .nav-btn.primary {
+      border-color: rgba(86, 211, 100, 0.55);
+      background: rgba(86, 211, 100, 0.10);
+      color: var(--prompt);
+    }
+
+    .nav-btn.primary:hover {
+      background: rgba(86, 211, 100, 0.20);
+      border-color: var(--prompt);
+    }
+
+    footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      padding: 0.85rem 1.85rem;
+      border-top: 1px solid var(--win-border);
+      background: rgba(9, 12, 16, 0.38);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    footer a { color: var(--path); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+
+    @media (max-width: 600px) {
+      body { padding: 1.25rem 0.75rem; }
+      .screen { padding: 1.35rem 1.15rem; }
+      footer { padding: 0.8rem 1.15rem; }
+    }
+  </style>
+</head>
+<body>
+  <article class="terminal-window">
+    <header class="titlebar">
+      <div class="title-left">
+        <div class="window-dots" aria-hidden="true">
+          <span class="dot active"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+        </div>
+        <span>l4x9k1 — /hardware/</span>
+        <a class="top-home" href="/">← start (/)</a>
+      </div>
+      <nav class="mode-switch" aria-label="Modus wählen">
+        <a class="active" href="/hardware/" aria-current="page">USER-MOD</a>
+        <a href="/hardware/nerd.html">NERD-MOD</a>
+      </nav>
+    </header>
+
+    <main class="screen">
+      <p class="cmd">
+        <span class="user">entdecker@l4x9k1</span><span class="sep">:</span><span class="dir">/hardware</span><span class="sep">$</span> ls ./bauteile/<span class="cursor" aria-hidden="true"></span>
+      </p>
+
+      <p class="intro">
+        Stell dir vor, du stehst vor einem offenen Computer. Du siehst Metall, Kabel, Lüfter und Steckplätze – noch kein einziges Programm. Ein Rechner ist keine Zauberkiste, sondern eine schnelle Mannschaft aus vier Grundteilen plus einer Brücke.
+      </p>
+
+      <section class="parts-grid" aria-label="Die vier Grundbauteile eines Computers">
+        <div class="part-card">
+          <span class="part-tag">01 · STROM</span>
+          <h2>Netzteil</h2>
+          <p>Ohne Strom schläft jedes Bauteil. Das Netzteil bringt die passende Energie auf die Platine.</p>
+        </div>
+        <div class="part-card">
+          <span class="part-tag">02 · RECHENKOPF (SOCKEL)</span>
+          <h2>CPU</h2>
+          <p>Führt winzige Rechenschritte extrem schnell aus – aber immer nur genau das, was man ihr sagt.</p>
+        </div>
+        <div class="part-card">
+          <span class="part-tag">03 · ARBEITSTISCH</span>
+          <h2>RAM</h2>
+          <p>Hier liegt alles, was die CPU gerade in diesem Moment braucht. Ist der Strom weg, ist der Tisch wieder leer.</p>
+        </div>
+        <div class="part-card">
+          <span class="part-tag">04 · REGAL FÜR SPÄTER</span>
+          <h2>SSD / Festplatte</h2>
+          <p>Hier bleiben Spiele, Bilder und das Betriebssystem liegen, auch wenn der Rechner ausgeschaltet ist.</p>
+        </div>
+      </section>
+
+      <details>
+        <summary>./check-board.sh — Und was machen Platine, Lüfter und Tastatur?</summary>
+        <div class="details-body">
+          <strong>Motherboard (Platine):</strong> Das Straßennetz, über das Strom und Daten zwischen CPU, RAM, SSD und Steckplätzen wandern.<br>
+          <strong>Lüfter:</strong> Schnelles Rechnen macht warm – der Lüfter sorgt für Abkühlung.<br>
+          <strong>Peripherie (Tastatur, Maus, Bildschirm):</strong> Augen, Ohren und Hände, damit du mit dem Rechner sprechen kannst.
+        </div>
+      </details>
+
+      <details>
+        <summary>./boot-bridge.sh — Wie wacht die Hardware auf?</summary>
+        <div class="details-body">
+          Auf der Platine sitzt ein kleiner fester Speicher (<strong>BIOS / UEFI &amp; ROM</strong>). Sobald du den Einschaltknopf drückst, prüft er kurz, ob CPU, RAM und Speicher da sind – und übergibt dann den Staffelstab an den <strong>Linux-Kernel</strong>.
+        </div>
+      </details>
+
+      <section class="next-console" aria-label="Weitergehen">
+        <div class="console-row">
+          <p class="cmd" style="margin: 0;">
+            <span class="user">entdecker@l4x9k1</span><span class="sep">:</span><span class="dir">/hardware</span><span class="sep">$</span> cd /kernel/
+          </p>
+          <div class="console-actions">
+            <a class="nav-btn" href="/">← Zur Übersicht (/)</a>
+            <a class="nav-btn primary" href="/kernel/">→ Weiter zum Motor (/kernel/)</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span>status: ok · modus: leicht · js: off · cookies: none</span>
+      <span><a href="/">startseite (/)</a> · <a href="/impressum">impressum</a></span>
+    </footer>
+  </article>
+</body>
+</html>
